@@ -1,0 +1,35 @@
+[
+  {
+    "id": "fcm_tok_77_and_66bc954a698248cf",
+    "token": "dgLQANjxTBmzmBNCggesW4:APA91bH0iCNYDeH4iQoB7p1i3kd5AafmsTDpCRIjqoPuMkFJU7qR3Ii4qUc9WiwGo49XvsydeZ3H51IHpE4uIR2DQzHUCBilhelLpXNYmXtmlChVUN6OQP4",
+    "userId": 77,
+    "username": "Salim",
+    "deviceId": "and_66bc954a698248cf",
+    "platform": "android",
+    "deviceModel": "Mozilla/5.0 (Linux; Android 9; LM-Q710.FGN Build/PKQ1.190522.001; wv) AppleWebKit/537.36 (KHTML, lik",
+    "subscription": null,
+    "updatedAt": 1796423386599
+  },
+  {
+    "id": "fcm_tok_1_and_d915a62466044d04",
+    "token": "d8Z87_VTToSnbwkgn0dUax:APA91bHoAIyYVf2ozn4tx26mBpbgk7sFiCs9wFAyFqwCGu5AUyFRrMRHdPNwtYCoCVCWk0_NKbp_FU8_hCWUEvioPRN8dZ7875OpchqMVEGSr0tqLmVxf2g",
+    "userId": 1,
+    "username": "القائد Salim",
+    "deviceId": "and_d915a62466044d04",
+    "platform": "android",
+    "deviceModel": "Mozilla/5.0 (Linux; Android 14; SM-A135U Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like ",
+    "subscription": null,
+    "updatedAt": 1796428393566
+  },
+  {
+    "id": "fcm_tok_9001003_and_58b21ec84a7e4a40",
+    "token": "fPpYrzDYSsCiCadLj3j2qi:APA91bGL1kCMQ9UuQRksjUTT0A0fkk3gn1RJ_zNLVUa1LRhZGydT8H4HkUzjpZTY0Jjn1JDV60zXqgvP00-qYXOmsMKmL6e9qb2g2B8lGjEm8e9RdImmbTg",
+    "userId": 9001003,
+    "username": "ضيف رقم 1003",
+    "deviceId": "and_58b21ec84a7e4a40",
+    "platform": "android",
+    "deviceModel": "Mozilla/5.0 (Linux; Android 15; LT_9904 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, lik",
+    "subscription": null,
+    "updatedAt": 1796423778387
+  }
+]

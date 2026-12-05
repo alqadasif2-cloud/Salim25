@@ -1,0 +1,933 @@
+/* ==========================================================================
+   Salim Luxury Animated WebP Login Layout
+   - Uniform pill geometry & symmetrical alignment
+   - Medium-speed continuous golden line tracing the full edge of input boxes
+   - Medium-speed fade-in/fade-out shine & diagonal shimmer on Login button
+   ========================================================================== */
+
+.salim-webp-login-stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: #030408;
+  color: #f8fafc;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: 'Cairo', sans-serif;
+  isolation: isolate;
+}
+
+.salim-webp-login-stage *,
+.salim-webp-login-stage *::before,
+.salim-webp-login-stage *::after {
+  box-sizing: border-box;
+}
+
+/* Ambient edge fill for wide desktop screens */
+.salim-webp-ambient-bg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.salim-webp-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.24;
+  -webkit-transform: scale(1.12);
+  transform: scale(1.12);
+  filter: blur(28px) saturate(1.15);
+}
+
+.salim-webp-ambient-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(3, 4, 8, 0.45) 0%, rgba(3, 4, 8, 0.92) 75%, #030408 100%);
+}
+
+/* Exact 877:1792 locked stage frame matching the attached artwork */
+.salim-webp-frame {
+  position: relative;
+  z-index: 2;
+  margin: auto 0;
+  width: 100%;
+  max-width: 460px;
+  width: min(100vw, calc(100vh * 877 / 1792), 460px);
+  min-width: min(100vw, 352px);
+  aspect-ratio: 877 / 1792;
+  background-color: #07080d;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transition: opacity 0.14s ease-out;
+  transition: opacity 0.14s ease-out;
+}
+
+.salim-webp-frame.is-ready {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 520px) {
+  .salim-webp-frame {
+    width: 100vw;
+    max-width: 460px;
+    min-width: 0;
+  }
+}
+
+.salim-webp-media {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 877 / 1792;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Interactive form container with 100% solid opaque background covering baked-in text/fields cleanly */
+.salim-webp-card-overlay {
+  position: absolute;
+  top: 39.2%;
+  left: 6.2%;
+  right: 6.2%;
+  bottom: 16.9%;
+  border-radius: 22px;
+  padding: 2.2% 3.4%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  background: linear-gradient(
+    180deg,
+    #100e12 0%,
+    #0a090d 32%,
+    #08080a 68%,
+    #070608 100%
+  );
+  box-shadow: 0 0 8px 3px #09080b;
+  z-index: 5;
+}
+
+.salim-webp-card-overlay::-webkit-scrollbar {
+  display: none;
+}
+
+.salim-webp-error {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(159, 18, 57, 0.34);
+  border: 1px solid rgba(251, 113, 133, 0.62);
+  color: #fecdd3;
+  font-size: clamp(0.68rem, 2.7vw, 0.76rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.salim-webp-error svg,
+.salim-webp-input-icon svg,
+.salim-webp-eye-btn svg,
+.salim-webp-btn-arrow,
+.salim-webp-guest-inner svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.salim-webp-error svg {
+  color: #fb7185;
+}
+
+.salim-webp-guest-inner svg {
+  color: #fbbf24;
+}
+
+.salim-webp-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.salim-webp-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.salim-webp-label {
+  display: block;
+  padding-right: 0.4rem;
+  font-size: clamp(0.74rem, 3vw, 0.84rem);
+  font-weight: 700;
+  color: #f8fafc;
+  text-align: right;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+/* --------------------------------------------------------------------------
+   SVG PERIMETER EDGE TRACER (CONCENTRIC FULL-BORDER MEDIUM-SPEED LUMINOUS LINE)
+   -------------------------------------------------------------------------- */
+.salim-webp-tracer-host {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.salim-webp-tracer-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.salim-webp-tracer-aura,
+.salim-webp-tracer-core {
+  -webkit-animation: salimPerimeterTrace 6.8s linear infinite;
+  animation: salimPerimeterTrace 6.8s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.salim-webp-tracer-svg.is-delayed .salim-webp-tracer-aura,
+.salim-webp-tracer-svg.is-delayed .salim-webp-tracer-core {
+  -webkit-animation-delay: -3.4s;
+  animation-delay: -3.4s;
+}
+
+.salim-webp-tracer-svg.is-guest .salim-webp-tracer-aura,
+.salim-webp-tracer-svg.is-guest .salim-webp-tracer-core {
+  -webkit-animation-duration: 7.4s;
+  animation-duration: 7.4s;
+  -webkit-animation-delay: -1.7s;
+  animation-delay: -1.7s;
+}
+
+/* --------------------------------------------------------------------------
+   CONSISTENT PILL INPUT BOXES (ZERO INNER DISTORTION / AUTOFILL SAFE)
+   -------------------------------------------------------------------------- */
+.salim-webp-input-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 9999px;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  background: linear-gradient(180deg, #1b1c24 0%, #13141b 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.salim-webp-input-wrap:focus-within {
+  border-color: rgba(251, 191, 36, 0.88);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(254, 240, 138, 0.35),
+    0 0 18px rgba(251, 191, 36, 0.38);
+}
+
+.salim-webp-input-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.salim-webp-input-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0.95rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fbbf24;
+  pointer-events: none;
+  transition: color 0.22s ease, -webkit-transform 0.24s ease, transform 0.24s ease;
+}
+
+.salim-webp-input-wrap:focus-within .salim-webp-input-icon {
+  color: #fef08a;
+  -webkit-transform: scale(1.08);
+  transform: scale(1.08);
+}
+
+.salim-webp-input,
+.sami-legacy-android .salim-webp-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 2.75rem 0 1.15rem !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  color: #f8fafc !important;
+  caret-color: #fbbf24 !important;
+  font-size: clamp(0.78rem, 3.1vw, 0.86rem) !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  text-align: right !important;
+  line-height: 1.25 !important;
+}
+
+.salim-webp-input-pw,
+.sami-legacy-android .salim-webp-input-pw {
+  padding-left: 3rem !important;
+}
+
+.salim-webp-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* Prevent Chrome/Android autofill rectangular box or built-in password eye icon distortion */
+.salim-webp-input:-webkit-autofill,
+.salim-webp-input:-webkit-autofill:hover,
+.salim-webp-input:-webkit-autofill:focus,
+.salim-webp-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #161720 inset !important;
+  box-shadow: 0 0 0 1000px #161720 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #fbbf24 !important;
+  border-radius: 9999px !important;
+  transition: background-color 99999s ease-in-out 0s;
+}
+
+.salim-webp-input::-ms-reveal,
+.salim-webp-input::-ms-clear,
+.salim-webp-input::-webkit-credentials-auto-fill-button,
+.salim-webp-input::-webkit-contacts-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.salim-webp-eye-btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.35rem;
+  z-index: 2;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #eab308;
+  cursor: pointer;
+  transition: color 0.18s ease, -webkit-transform 0.16s ease, transform 0.16s ease;
+}
+
+.salim-webp-eye-btn:hover {
+  color: #fef08a;
+}
+
+.salim-webp-eye-btn:active {
+  -webkit-transform: scale(0.92);
+  transform: scale(0.92);
+}
+
+/* --------------------------------------------------------------------------
+   PRIMARY GOLD LOGIN BUTTON — MEDIUM-SPEED FADE-IN/OUT SHINE & SHEEN
+   -------------------------------------------------------------------------- */
+.salim-webp-submit-btn {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  margin-top: 0.15rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(254, 240, 138, 0.92);
+  background: linear-gradient(
+    90deg,
+    #b45309 0%,
+    #f59e0b 20%,
+    #fef08a 50%,
+    #fbbf24 80%,
+    #b45309 100%
+  );
+  color: #0b0d12;
+  font-size: clamp(0.86rem, 3.6vw, 0.96rem);
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 240, 0.9),
+    inset 0 -2px 3px rgba(120, 53, 15, 0.52),
+    0 6px 22px rgba(245, 158, 11, 0.42),
+    0 0 22px rgba(251, 191, 36, 0.3);
+  -webkit-animation: salimBtnOuterAura 5.0s ease-in-out infinite;
+  animation: salimBtnOuterAura 5.0s ease-in-out infinite;
+  transition: -webkit-transform 0.15s ease, transform 0.15s ease, filter 0.2s ease;
+}
+
+/* Appearing & fading luminous gold radiance across the button surface */
+.salim-webp-btn-fade-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 85% 95% at 50% 45%,
+    rgba(255, 253, 235, 0.78) 0%,
+    rgba(254, 240, 138, 0.42) 48%,
+    transparent 82%
+  );
+  -webkit-animation: salimBtnFadeShimmer 4.8s ease-in-out infinite;
+  animation: salimBtnFadeShimmer 4.8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* Medium-speed specular reflection gliding across the button */
+.salim-webp-btn-sheen {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    transparent 42%,
+    rgba(255, 251, 235, 0.32) 46%,
+    rgba(255, 255, 255, 0.88) 50%,
+    rgba(255, 251, 235, 0.32) 54%,
+    transparent 58%,
+    transparent 100%
+  );
+  -webkit-animation: salimBtnShimmerRTL 5.6s ease-in-out infinite;
+  animation: salimBtnShimmerRTL 5.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.salim-webp-btn-gloss {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 100%);
+}
+
+.salim-webp-btn-content {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.salim-webp-btn-arrow {
+  -webkit-animation: salimArrowNudge 3.6s ease-in-out infinite;
+  animation: salimArrowNudge 3.6s ease-in-out infinite;
+}
+
+.salim-webp-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.salim-webp-submit-btn:active:not(:disabled) {
+  -webkit-transform: scale(0.975);
+  transform: scale(0.975);
+  filter: brightness(1.16);
+}
+
+.salim-webp-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.salim-webp-spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 2.5px solid #0b0d12;
+  border-top-color: transparent;
+  -webkit-animation: salimWebpSpin 0.8s linear infinite;
+  animation: salimWebpSpin 0.8s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   DIVIDER & GUEST PILL BUTTON WITH FULL-PERIMETER MEDIUM-SPEED TRACE
+   -------------------------------------------------------------------------- */
+.salim-webp-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.05rem 0;
+}
+
+.salim-webp-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.55) 50%, transparent 100%);
+}
+
+.salim-webp-divider-text {
+  font-size: clamp(0.68rem, 2.8vw, 0.78rem);
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.salim-webp-guest-btn {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  background: linear-gradient(180deg, rgba(16, 18, 25, 0.96) 0%, rgba(10, 12, 17, 0.98) 100%);
+  color: #fde68a;
+  font-size: clamp(0.8rem, 3.3vw, 0.9rem);
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    0 0 14px rgba(245, 158, 11, 0.16);
+  transition: -webkit-transform 0.15s ease, transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.salim-webp-guest-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.salim-webp-guest-btn:hover:not(:disabled) {
+  border-color: rgba(254, 240, 138, 0.85);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(251, 191, 36, 0.34);
+}
+
+.salim-webp-guest-btn:active:not(:disabled) {
+  -webkit-transform: scale(0.975);
+  transform: scale(0.975);
+}
+
+.salim-webp-guest-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.salim-webp-guest-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid #fbbf24;
+  border-top-color: transparent;
+  -webkit-animation: salimWebpSpin 0.8s linear infinite;
+  animation: salimWebpSpin 0.8s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   MEDIUM-SPEED KEYFRAMES
+   -------------------------------------------------------------------------- */
+@-webkit-keyframes salimPerimeterTrace {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+@keyframes salimPerimeterTrace {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+
+@-webkit-keyframes salimBtnFadeShimmer {
+  0%, 100% { opacity: 0.05; -webkit-transform: scale3d(0.96, 0.95, 1); transform: scale3d(0.96, 0.95, 1); }
+  50% { opacity: 0.85; -webkit-transform: scale3d(1.03, 1.04, 1); transform: scale3d(1.03, 1.04, 1); }
+}
+@keyframes salimBtnFadeShimmer {
+  0%, 100% { opacity: 0.05; transform: scale3d(0.96, 0.95, 1); }
+  50% { opacity: 0.85; transform: scale3d(1.03, 1.04, 1); }
+}
+
+@-webkit-keyframes salimBtnOuterAura {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.86),
+      inset 0 -2px 3px rgba(120, 53, 15, 0.52),
+      0 6px 20px rgba(245, 158, 11, 0.34),
+      0 0 16px rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.96),
+      inset 0 -2px 3px rgba(120, 53, 15, 0.52),
+      0 8px 28px rgba(251, 191, 36, 0.62),
+      0 0 30px rgba(254, 240, 138, 0.48);
+  }
+}
+@keyframes salimBtnOuterAura {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.86),
+      inset 0 -2px 3px rgba(120, 53, 15, 0.52),
+      0 6px 20px rgba(245, 158, 11, 0.34),
+      0 0 16px rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.96),
+      inset 0 -2px 3px rgba(120, 53, 15, 0.52),
+      0 8px 28px rgba(251, 191, 36, 0.62),
+      0 0 30px rgba(254, 240, 138, 0.48);
+  }
+}
+
+@-webkit-keyframes salimBtnShimmerRTL {
+  0% {
+    -webkit-transform: translate3d(105%, 0, 0);
+    transform: translate3d(105%, 0, 0);
+    opacity: 0;
+  }
+  18% { opacity: 0.92; }
+  58% { opacity: 0.92; }
+  78%, 100% {
+    -webkit-transform: translate3d(-105%, 0, 0);
+    transform: translate3d(-105%, 0, 0);
+    opacity: 0;
+  }
+}
+@keyframes salimBtnShimmerRTL {
+  0% {
+    transform: translate3d(105%, 0, 0);
+    opacity: 0;
+  }
+  18% { opacity: 0.92; }
+  58% { opacity: 0.92; }
+  78%, 100% {
+    transform: translate3d(-105%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@-webkit-keyframes salimArrowNudge {
+  0%, 100% { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+  50% { -webkit-transform: translate3d(-2.5px, 0, 0); transform: translate3d(-2.5px, 0, 0); }
+}
+@keyframes salimArrowNudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-2.5px, 0, 0); }
+}
+
+@-webkit-keyframes salimWebpSpin {
+  0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+@keyframes salimWebpSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+/* ==========================================================================
+   SALIM LOGIN MOTION ARTWORK OVERLAY (CANDLES, MAP ROUTES, LOGO ORBIT, BULL, FRAME)
+   Positioned at z-index: 3 above the image (z-index: 1) and below the card form (z-index: 5)
+   ========================================================================== */
+.salim-motion-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.salim-motion-layer * {
+  box-sizing: border-box;
+}
+
+.salim-motion-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Fine ambient gold dust in outer artwork margins */
+.salim-dust {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+}
+
+.salim-dust i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: #ffe6a3;
+  box-shadow: 0 0 5px 2px #ffb52d, 0 0 11px #ff9f18;
+  opacity: 0.25;
+  -webkit-animation: salimMotionDust var(--duration, 5s) ease-in-out infinite alternate;
+  animation: salimMotionDust var(--duration, 5s) ease-in-out infinite alternate;
+  -webkit-animation-delay: var(--delay, 0s);
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+@-webkit-keyframes salimMotionDust {
+  0% { -webkit-transform: translate3d(0, 8px, 0) scale3d(0.65, 0.65, 1); transform: translate3d(0, 8px, 0) scale3d(0.65, 0.65, 1); opacity: 0.14; }
+  55% { opacity: 0.92; }
+  100% { -webkit-transform: translate3d(var(--drift, 12px), -18px, 0) scale3d(1.3, 1.3, 1); transform: translate3d(var(--drift, 12px), -18px, 0) scale3d(1.3, 1.3, 1); opacity: 0.28; }
+}
+@keyframes salimMotionDust {
+  0% { transform: translate3d(0, 8px, 0) scale3d(0.65, 0.65, 1); opacity: 0.14; }
+  55% { opacity: 0.92; }
+  100% { transform: translate3d(var(--drift, 12px), -18px, 0) scale3d(1.3, 1.3, 1); opacity: 0.28; }
+}
+
+/* World map data communication paths & glowing dots */
+.salim-map-route {
+  fill: none;
+  stroke: #ffc857;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-dasharray: 3 9;
+  opacity: 0.68;
+  filter: drop-shadow(0 0 3px #ffb52d);
+}
+
+.salim-data-dot {
+  fill: #fff4c4;
+  filter: drop-shadow(0 0 4px #ffbd3d) drop-shadow(0 0 8px #ff9d00);
+}
+
+/* Dual golden light trails gliding along the fixed tilted ring around the logo */
+.salim-logo-orbit {
+  fill: none;
+  stroke: #ffd36c;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 165 835;
+  filter: drop-shadow(0 0 4px #ffbd3c) drop-shadow(0 0 9px #f6a51b);
+  -webkit-animation: salimOrbitTravel 6.2s linear infinite;
+  animation: salimOrbitTravel 6.2s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.salim-logo-orbit--thin {
+  stroke: #fff0b1;
+  stroke-width: 1.3;
+  stroke-dasharray: 95 905;
+  opacity: 0.85;
+  -webkit-animation-duration: 8.8s;
+  animation-duration: 8.8s;
+  -webkit-animation-direction: reverse;
+  animation-direction: reverse;
+}
+
+@-webkit-keyframes salimOrbitTravel {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+@keyframes salimOrbitTravel {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+
+/* Traveling glow around the outer login panel frame (outside card-overlay) */
+.salim-frame-glow {
+  fill: none;
+  stroke: #ffd36b;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-dasharray: 115 885;
+  filter: drop-shadow(0 0 4px #ffc34b) drop-shadow(0 0 10px #f4a51c);
+  -webkit-animation: salimFrameTravel 7.2s linear infinite;
+  animation: salimFrameTravel 7.2s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+@-webkit-keyframes salimFrameTravel {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+@keyframes salimFrameTravel {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+
+/* Gold sheen layer aligned to button area */
+.salim-button-glint {
+  position: absolute;
+  left: 10%;
+  top: 63.1%;
+  width: 80%;
+  height: 6.4%;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.salim-button-glint::after {
+  content: "";
+  position: absolute;
+  top: -45%;
+  bottom: -45%;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 235, 0.85), rgba(255, 215, 120, 0.4), transparent);
+  opacity: 0;
+  -webkit-transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  -webkit-animation: salimButtonSweep 4.2s ease-in-out infinite;
+  animation: salimButtonSweep 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@-webkit-keyframes salimButtonSweep {
+  0%, 26% { -webkit-transform: translate3d(-140%, 0, 0) skewX(-22deg); transform: translate3d(-140%, 0, 0) skewX(-22deg); opacity: 0; }
+  45% { opacity: 0.9; }
+  76%, 100% { -webkit-transform: translate3d(380%, 0, 0) skewX(-22deg); transform: translate3d(380%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+@keyframes salimButtonSweep {
+  0%, 26% { transform: translate3d(-140%, 0, 0) skewX(-22deg); opacity: 0; }
+  45% { opacity: 0.9; }
+  76%, 100% { transform: translate3d(380%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+/* Animated decorative candlesticks strictly in background chart corners */
+.salim-candles {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  opacity: 0.82;
+}
+
+.salim-candle {
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--left);
+  width: var(--width, 5px);
+  height: var(--height, 34px);
+  border-radius: 1px;
+  background: var(--candle-color);
+  box-shadow: 0 0 6px var(--candle-color);
+  -webkit-transform-origin: center bottom;
+  transform-origin: center bottom;
+  -webkit-animation: salimCandlePulse var(--speed, 2.8s) ease-in-out infinite alternate;
+  animation: salimCandlePulse var(--speed, 2.8s) ease-in-out infinite alternate;
+  -webkit-animation-delay: var(--delay, 0s);
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+.salim-candle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -35%;
+  width: 1px;
+  height: 170%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  background: var(--candle-color);
+  opacity: 0.9;
+}
+
+@-webkit-keyframes salimCandlePulse {
+  0% { -webkit-transform: scaleY(0.74); transform: scaleY(0.74); opacity: 0.56; }
+  100% { -webkit-transform: scaleY(1.12); transform: scaleY(1.12); opacity: 1; }
+}
+@keyframes salimCandlePulse {
+  0% { transform: scaleY(0.74); opacity: 0.56; }
+  100% { transform: scaleY(1.12); opacity: 1; }
+}
+
+/* Low-RAM / legacy Mali GPU optimization: drop per-frame SVG drop-shadow filters
+   while keeping 100% of animations, paths, colors, and glow smooth at 60fps */
+.sami-gpu-safe .salim-map-route,
+.sami-gpu-safe .salim-data-dot,
+.sami-gpu-safe .salim-logo-orbit,
+.sami-gpu-safe .salim-frame-glow,
+.sami-legacy-android .salim-map-route,
+.sami-legacy-android .salim-data-dot,
+.sami-legacy-android .salim-logo-orbit,
+.sami-legacy-android .salim-frame-glow {
+  filter: none !important;
+}
+

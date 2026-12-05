@@ -1,0 +1,1072 @@
+/* ==========================================================================
+   Salim Bottom Navigation — 3-Tier Cross-Android Motion & Compatibility CSS
+   Preserves exact capsule shape, colors, dimensions, icons, and tab order
+   while ensuring reliable 60fps animations from Android 7.0 (Chrome 49+) up
+   through modern Android / WebView devices.
+   ========================================================================== */
+
+.salim-nav-dock-wrap {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  width: 100%;
+  padding: 6px 6px 10px;
+  padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  background-color: rgba(7, 10, 16, 0.88);
+  background: -webkit-linear-gradient(top, rgba(7, 10, 16, 0) 0%, rgba(7, 10, 16, 0.78) 58%, rgba(7, 10, 16, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(7, 10, 16, 0) 0%, rgba(7, 10, 16, 0.78) 58%, rgba(7, 10, 16, 0.94) 100%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+nav.salim-nav {
+  --salim-gold: #ffc629;
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: horizontal;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-box-align: stretch;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+  width: 98%;
+  max-width: 660px;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 7px 8px 10px;
+  overflow: visible;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(255, 195, 47, 0.84) !important;
+  border-top: 1.5px solid rgba(255, 195, 47, 0.88) !important;
+  border-radius: 999px !important;
+  background-color: #090603 !important;
+  background: -webkit-linear-gradient(
+    top,
+    rgba(30, 19, 6, 0.98) 0%,
+    rgba(6, 6, 6, 0.99) 52%,
+    rgba(21, 13, 4, 0.98) 100%
+  ) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 19, 6, 0.98) 0%,
+    rgba(6, 6, 6, 0.99) 52%,
+    rgba(21, 13, 4, 0.98) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 239, 177, 0.38),
+    inset 0 -2px 8px rgba(255, 176, 20, 0.14),
+    0 0 8px rgba(255, 186, 30, 0.62),
+    0 0 22px rgba(255, 174, 0, 0.22),
+    0 -6px 24px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* Lighter static frame shadow for mid/basic GPU tiers (no multi-shadow overhead) */
+nav.salim-nav.salim-nav--tier-balanced,
+nav.salim-nav.salim-nav--tier-basic {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 239, 177, 0.32),
+    0 0 8px rgba(255, 186, 30, 0.52),
+    0 -4px 16px rgba(0, 0, 0, 0.68) !important;
+}
+
+nav.salim-nav::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  z-index: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 226, 140, 0.14);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Outer Frame Cinematic Lighting (Tier-Adaptive)
+   -------------------------------------------------------------------------- */
+.salim-nav__frame-pulse {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow:
+    0 0 12px rgba(255, 198, 48, 0.52),
+    0 0 26px rgba(255, 176, 16, 0.28);
+  -webkit-animation: salimNavFramePulse 5.6s ease-in-out infinite;
+  animation: salimNavFramePulse 5.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.salim-nav--tier-balanced .salim-nav__frame-pulse {
+  box-shadow: 0 0 10px rgba(255, 196, 44, 0.44);
+  -webkit-animation-duration: 6.4s;
+  animation-duration: 6.4s;
+}
+
+/* Clipped interior reflection & sheen layers inside capsule (translateZ(0) fixes old Chromium clipping) */
+.salim-nav__bg-fx {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.salim-nav__bg-reflect {
+  position: absolute;
+  top: -35%;
+  width: 44%;
+  height: 170%;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.salim-nav__bg-reflect--a {
+  left: 6%;
+  background: -webkit-radial-gradient(
+    center,
+    ellipse cover,
+    rgba(255, 210, 84, 0.14) 0%,
+    rgba(255, 178, 22, 0.05) 48%,
+    transparent 74%
+  );
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 210, 84, 0.14) 0%,
+    rgba(255, 178, 22, 0.05) 48%,
+    transparent 74%
+  );
+  -webkit-animation: salimNavReflectA 12s ease-in-out infinite alternate;
+  animation: salimNavReflectA 12s ease-in-out infinite alternate;
+}
+
+.salim-nav__bg-reflect--b {
+  right: 8%;
+  background: -webkit-radial-gradient(
+    center,
+    ellipse cover,
+    rgba(255, 226, 130, 0.11) 0%,
+    rgba(255, 184, 30, 0.04) 50%,
+    transparent 74%
+  );
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 226, 130, 0.11) 0%,
+    rgba(255, 184, 30, 0.04) 50%,
+    transparent 74%
+  );
+  -webkit-animation: salimNavReflectB 15s ease-in-out infinite alternate;
+  animation: salimNavReflectB 15s ease-in-out infinite alternate;
+}
+
+/* Animated golden sheen grazing the golden rim */
+.salim-nav__border-sheen {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 26%;
+  height: 140%;
+  background: -webkit-linear-gradient(
+    left,
+    transparent 0%,
+    rgba(255, 220, 120, 0.08) 32%,
+    rgba(255, 246, 200, 0.24) 50%,
+    rgba(255, 210, 84, 0.08) 68%,
+    transparent 100%
+  );
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 220, 120, 0.08) 32%,
+    rgba(255, 246, 200, 0.24) 50%,
+    rgba(255, 210, 84, 0.08) 68%,
+    transparent 100%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-animation: salimNavSheenSweep 7.6s ease-in-out infinite;
+  animation: salimNavSheenSweep 7.6s ease-in-out infinite;
+}
+
+/* Basic tier slows sheen cadence to save older GPU cycles while keeping capsule alive */
+.salim-nav--tier-basic .salim-nav__border-sheen {
+  opacity: 0.72;
+  -webkit-animation-duration: 10.5s;
+  animation-duration: 10.5s;
+}
+
+/* Perimeter host: Tier Full SVG beam OR Tier Balanced pure-CSS GPU runners */
+.salim-nav__rim-host {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 999px;
+  overflow: hidden;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.salim-nav__rim-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.salim-nav__rim-aura,
+.salim-nav__rim-core {
+  -webkit-animation: salimNavRimTrace 10.5s linear infinite;
+  animation: salimNavRimTrace 10.5s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+/* Tier Balanced CSS transform-only top/bottom orbiting rim light runners (no SVG repaints) */
+.salim-nav__rim-host--css {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.salim-nav__rim-runner {
+  position: absolute;
+  left: 0;
+  width: 28%;
+  height: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: -webkit-linear-gradient(
+    left,
+    transparent 0%,
+    rgba(255, 208, 72, 0.5) 28%,
+    rgba(255, 250, 216, 0.96) 50%,
+    rgba(255, 198, 42, 0.45) 74%,
+    transparent 100%
+  );
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 208, 72, 0.5) 28%,
+    rgba(255, 250, 216, 0.96) 50%,
+    rgba(255, 198, 42, 0.45) 74%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+.salim-nav__rim-runner--top {
+  top: 0;
+  -webkit-animation: salimNavRimRunnerTop 5.4s linear infinite;
+  animation: salimNavRimRunnerTop 5.4s linear infinite;
+}
+
+.salim-nav__rim-runner--bottom {
+  bottom: 0;
+  -webkit-animation: salimNavRimRunnerBottom 5.4s linear infinite;
+  animation: salimNavRimRunnerBottom 5.4s linear infinite;
+}
+
+@-webkit-keyframes salimNavRimTrace {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+@keyframes salimNavRimTrace {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+
+@-webkit-keyframes salimNavRimRunnerTop {
+  0% { opacity: 0; -webkit-transform: translate3d(-40%, 0, 0); transform: translate3d(-40%, 0, 0); }
+  12% { opacity: 0.95; }
+  45% { opacity: 0.95; -webkit-transform: translate3d(330%, 0, 0); transform: translate3d(330%, 0, 0); }
+  52%, 100% { opacity: 0; -webkit-transform: translate3d(380%, 0, 0); transform: translate3d(380%, 0, 0); }
+}
+@keyframes salimNavRimRunnerTop {
+  0% { opacity: 0; transform: translate3d(-40%, 0, 0); }
+  12% { opacity: 0.95; }
+  45% { opacity: 0.95; transform: translate3d(330%, 0, 0); }
+  52%, 100% { opacity: 0; transform: translate3d(380%, 0, 0); }
+}
+
+@-webkit-keyframes salimNavRimRunnerBottom {
+  0%, 48% { opacity: 0; -webkit-transform: translate3d(380%, 0, 0); transform: translate3d(380%, 0, 0); }
+  58% { opacity: 0.88; }
+  92% { opacity: 0.88; -webkit-transform: translate3d(-35%, 0, 0); transform: translate3d(-35%, 0, 0); }
+  100% { opacity: 0; -webkit-transform: translate3d(-45%, 0, 0); transform: translate3d(-45%, 0, 0); }
+}
+@keyframes salimNavRimRunnerBottom {
+  0%, 48% { opacity: 0; transform: translate3d(380%, 0, 0); }
+  58% { opacity: 0.88; }
+  92% { opacity: 0.88; transform: translate3d(-35%, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-45%, 0, 0); }
+}
+
+@-webkit-keyframes salimNavFramePulse {
+  0%, 100% { opacity: 0.28; }
+  32% { opacity: 0.76; }
+  58% { opacity: 0.42; }
+  82% { opacity: 0.92; }
+}
+@keyframes salimNavFramePulse {
+  0%, 100% { opacity: 0.28; }
+  32% { opacity: 0.76; }
+  58% { opacity: 0.42; }
+  82% { opacity: 0.92; }
+}
+
+@-webkit-keyframes salimNavReflectA {
+  0% { -webkit-transform: translate3d(-10%, 0, 0); transform: translate3d(-10%, 0, 0); opacity: 0.58; }
+  50% { -webkit-transform: translate3d(58%, 0, 0); transform: translate3d(58%, 0, 0); opacity: 0.92; }
+  100% { -webkit-transform: translate3d(110%, 0, 0); transform: translate3d(110%, 0, 0); opacity: 0.62; }
+}
+@keyframes salimNavReflectA {
+  0% { transform: translate3d(-10%, 0, 0); opacity: 0.58; }
+  50% { transform: translate3d(58%, 0, 0); opacity: 0.92; }
+  100% { transform: translate3d(110%, 0, 0); opacity: 0.62; }
+}
+
+@-webkit-keyframes salimNavReflectB {
+  0% { -webkit-transform: translate3d(12%, 0, 0); transform: translate3d(12%, 0, 0); opacity: 0.68; }
+  50% { -webkit-transform: translate3d(-64%, 0, 0); transform: translate3d(-64%, 0, 0); opacity: 0.95; }
+  100% { -webkit-transform: translate3d(-115%, 0, 0); transform: translate3d(-115%, 0, 0); opacity: 0.52; }
+}
+@keyframes salimNavReflectB {
+  0% { transform: translate3d(12%, 0, 0); opacity: 0.68; }
+  50% { transform: translate3d(-64%, 0, 0); opacity: 0.95; }
+  100% { transform: translate3d(-115%, 0, 0); opacity: 0.52; }
+}
+
+@-webkit-keyframes salimNavSheenSweep {
+  0%, 58% {
+    opacity: 0;
+    -webkit-transform: translate3d(-140%, 0, 0) skewX(-20deg);
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  68% { opacity: 0.9; }
+  90% {
+    opacity: 0.65;
+    -webkit-transform: translate3d(440%, 0, 0) skewX(-20deg);
+    transform: translate3d(440%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    opacity: 0;
+    -webkit-transform: translate3d(460%, 0, 0) skewX(-20deg);
+    transform: translate3d(460%, 0, 0) skewX(-20deg);
+  }
+}
+@keyframes salimNavSheenSweep {
+  0%, 58% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  68% { opacity: 0.9; }
+  90% {
+    opacity: 0.65;
+    transform: translate3d(440%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(460%, 0, 0) skewX(-20deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Smooth Sliding Golden Indicator Pill
+   -------------------------------------------------------------------------- */
+.salim-nav__indicator-slider {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 4.5px;
+  border-radius: 999px;
+  z-index: 5;
+  pointer-events: none;
+  background-color: #ffc629;
+  background: -webkit-linear-gradient(left, #ffad00, #fff0a0 48%, #ffb600);
+  background: linear-gradient(90deg, #ffad00, #fff0a0 48%, #ffb600);
+  box-shadow: 0 0 6px #ffc52d, 0 0 12px rgba(255, 183, 0, 0.85);
+  will-change: transform, width;
+}
+
+.salim-nav__indicator-slider.is-animated {
+  -webkit-transition:
+    -webkit-transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Navigation Item Buttons (Equal-Flex, Gap-Free Compatibility)
+   -------------------------------------------------------------------------- */
+.salim-nav__item {
+  position: relative;
+  z-index: 2;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 0%;
+  flex: 1 1 0%;
+  min-width: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 5px 2px 6px;
+  border: 0;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.94);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salim-nav__item:active,
+.salim-nav__item.is-pressed {
+  -webkit-transform: scale3d(0.93, 0.93, 1);
+  transform: scale3d(0.93, 0.93, 1);
+  -webkit-transition-duration: 85ms;
+  transition-duration: 85ms;
+}
+
+.salim-nav__item:active .salim-nav__icon-wrap,
+.salim-nav__item.is-pressed .salim-nav__icon-wrap {
+  -webkit-transform: translate3d(0, -1px, 0) scale3d(1.12, 1.12, 1);
+  transform: translate3d(0, -1px, 0) scale3d(1.12, 1.12, 1);
+}
+
+/* Clipped button surface for touch-point ripple & golden press flash */
+.salim-nav__ripple-clip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.salim-nav__touch-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background-color: rgba(255, 210, 82, 0.28);
+  background: -webkit-radial-gradient(
+    center,
+    circle cover,
+    rgba(255, 240, 178, 0.44) 0%,
+    rgba(255, 200, 58, 0.25) 45%,
+    rgba(255, 186, 30, 0.08) 68%,
+    transparent 76%
+  );
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 178, 0.44) 0%,
+    rgba(255, 200, 58, 0.25) 45%,
+    rgba(255, 186, 30, 0.08) 68%,
+    transparent 76%
+  );
+  border: 1.5px solid rgba(255, 224, 128, 0.65);
+  will-change: transform, opacity;
+  -webkit-animation: salimNavTouchRipple 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: salimNavTouchRipple 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.salim-nav__press-flash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background-color: rgba(255, 210, 76, 0.22);
+  background: -webkit-radial-gradient(
+    50% 42%,
+    circle cover,
+    rgba(255, 232, 148, 0.46) 0%,
+    rgba(255, 194, 42, 0.16) 58%,
+    transparent 85%
+  );
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 232, 148, 0.46) 0%,
+    rgba(255, 194, 42, 0.16) 58%,
+    transparent 85%
+  );
+  will-change: opacity;
+  -webkit-animation: salimNavPressFlash 280ms ease-out forwards;
+  animation: salimNavPressFlash 280ms ease-out forwards;
+}
+
+.salim-nav__icon-wrap {
+  position: relative;
+  z-index: 2;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  color: currentColor;
+  -webkit-transition:
+    -webkit-transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salim-nav__icon {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  -webkit-transition: stroke 240ms ease;
+  transition: stroke 240ms ease;
+}
+
+/* Smooth icon bounce when tapped */
+.salim-nav__icon.is-bouncing {
+  will-change: transform;
+  -webkit-animation: salimNavIconBounce 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: salimNavIconBounce 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Golden light burst radiating from icon center on tap */
+.salim-nav__icon-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: -webkit-radial-gradient(
+    center,
+    circle cover,
+    rgba(255, 246, 200, 0.92) 0%,
+    rgba(255, 202, 54, 0.56) 36%,
+    rgba(255, 178, 16, 0.16) 66%,
+    transparent 76%
+  );
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 200, 0.92) 0%,
+    rgba(255, 202, 54, 0.56) 36%,
+    rgba(255, 178, 16, 0.16) 66%,
+    transparent 76%
+  );
+  will-change: transform, opacity;
+  -webkit-animation: salimNavIconBurst 410ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: salimNavIconBurst 410ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.salim-nav__label {
+  position: relative;
+  z-index: 2;
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow: hidden;
+  color: currentColor;
+  font-size: 11px;
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 240ms ease;
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 240ms ease;
+}
+
+.salim-nav__item.is-active {
+  color: #ffc629;
+  color: var(--salim-gold);
+}
+
+.salim-nav__item.is-active .salim-nav__icon-wrap {
+  -webkit-transform: translate3d(0, -2px, 0) scale3d(1.07, 1.07, 1);
+  transform: translate3d(0, -2px, 0) scale3d(1.07, 1.07, 1);
+}
+
+/* Drop-shadow only on full flagship tier; balanced/basic rely on pure GPU radial bloom */
+.salim-nav--tier-full .salim-nav__item.is-active .salim-nav__icon {
+  -webkit-filter: drop-shadow(0 0 6px rgba(255, 198, 45, 0.58));
+  filter: drop-shadow(0 0 6px rgba(255, 198, 45, 0.58));
+}
+
+.salim-nav__item.is-active .salim-nav__label {
+  font-weight: 800;
+  text-shadow: 0 0 9px rgba(255, 194, 37, 0.62);
+}
+
+/* Soft radial golden glow around the active icon (pure GPU radial-gradient, zero blur repaint) */
+.salim-nav__active-glow {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -12px;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: -webkit-radial-gradient(
+    center,
+    circle cover,
+    rgba(255, 212, 76, 0.44) 0%,
+    rgba(255, 184, 24, 0.18) 46%,
+    transparent 74%
+  );
+  background: radial-gradient(
+    circle,
+    rgba(255, 212, 76, 0.44) 0%,
+    rgba(255, 184, 24, 0.18) 46%,
+    transparent 74%
+  );
+  will-change: transform, opacity;
+  -webkit-animation: salimNavActiveGlow 3.6s ease-in-out infinite;
+  animation: salimNavActiveGlow 3.6s ease-in-out infinite;
+}
+
+/* Pulsing circular/oval golden halo behind the selected icon */
+.salim-nav__halo {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: -11px;
+  bottom: -10px;
+  left: -11px;
+  border: 1px solid rgba(255, 202, 55, 0.56);
+  border-radius: 50%;
+  background: -webkit-radial-gradient(
+    center,
+    ellipse cover,
+    rgba(255, 194, 32, 0.22),
+    rgba(255, 179, 0, 0.04) 58%,
+    transparent 74%
+  );
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 194, 32, 0.22),
+    rgba(255, 179, 0, 0.04) 58%,
+    transparent 74%
+  );
+  box-shadow: 0 0 10px rgba(255, 185, 21, 0.24), inset 0 0 8px rgba(255, 195, 36, 0.14);
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-animation: salimNavHalo 3.4s ease-in-out infinite;
+  animation: salimNavHalo 3.4s ease-in-out infinite;
+}
+
+/* On Basic tier, keep glow & halo cleanly visible without continuous loop overhead */
+.salim-nav--tier-basic .salim-nav__active-glow,
+.salim-nav--tier-basic .salim-nav__halo {
+  -webkit-animation: none;
+  animation: none;
+  opacity: 0.92;
+}
+
+/* Soft radial burst behind a newly selected section */
+.salim-nav__select-pulse {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: -webkit-radial-gradient(
+    50% 45%,
+    circle cover,
+    rgba(255, 210, 76, 0.36) 0%,
+    rgba(255, 179, 0, 0.08) 55%,
+    transparent 78%
+  );
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 210, 76, 0.36) 0%,
+    rgba(255, 179, 0, 0.08) 55%,
+    transparent 78%
+  );
+  will-change: transform, opacity;
+  -webkit-animation: salimNavSelectPulse 480ms ease-out forwards;
+  animation: salimNavSelectPulse 480ms ease-out forwards;
+}
+
+.salim-nav__item:focus-visible {
+  outline: 2px solid #ffe89a;
+  outline-offset: -3px;
+}
+
+/* --------------------------------------------------------------------------
+   Core Interactive Keyframes (with -webkit- prefixes)
+   -------------------------------------------------------------------------- */
+@-webkit-keyframes salimNavIconBounce {
+  0% { -webkit-transform: translate3d(0, 0, 0) scale3d(0.9, 0.9, 1); transform: translate3d(0, 0, 0) scale3d(0.9, 0.9, 1); }
+  36% { -webkit-transform: translate3d(0, -3.5px, 0) scale3d(1.18, 1.18, 1); transform: translate3d(0, -3.5px, 0) scale3d(1.18, 1.18, 1); }
+  66% { -webkit-transform: translate3d(0, 1px, 0) scale3d(0.96, 0.96, 1); transform: translate3d(0, 1px, 0) scale3d(0.96, 0.96, 1); }
+  84% { -webkit-transform: translate3d(0, -1px, 0) scale3d(1.03, 1.03, 1); transform: translate3d(0, -1px, 0) scale3d(1.03, 1.03, 1); }
+  100% { -webkit-transform: translate3d(0, 0, 0) scale3d(1, 1, 1); transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+@keyframes salimNavIconBounce {
+  0% { transform: translate3d(0, 0, 0) scale3d(0.9, 0.9, 1); }
+  36% { transform: translate3d(0, -3.5px, 0) scale3d(1.18, 1.18, 1); }
+  66% { transform: translate3d(0, 1px, 0) scale3d(0.96, 0.96, 1); }
+  84% { transform: translate3d(0, -1px, 0) scale3d(1.03, 1.03, 1); }
+  100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+@-webkit-keyframes salimNavIconBurst {
+  0% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(0.18, 0.18, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(0.18, 0.18, 1);
+    opacity: 0.96;
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(1.85, 1.85, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(1.85, 1.85, 1);
+    opacity: 0;
+  }
+}
+@keyframes salimNavIconBurst {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.18, 0.18, 1);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.85, 1.85, 1);
+    opacity: 0;
+  }
+}
+
+@-webkit-keyframes salimNavTouchRipple {
+  0% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(0.08, 0.08, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(0.08, 0.08, 1);
+    opacity: 0.85;
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+    opacity: 0;
+  }
+}
+@keyframes salimNavTouchRipple {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.08, 0.08, 1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+    opacity: 0;
+  }
+}
+
+@-webkit-keyframes salimNavPressFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes salimNavPressFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@-webkit-keyframes salimNavActiveGlow {
+  0%, 100% { opacity: 0.62; -webkit-transform: scale3d(0.94, 0.94, 1); transform: scale3d(0.94, 0.94, 1); }
+  50% { opacity: 1; -webkit-transform: scale3d(1.08, 1.08, 1); transform: scale3d(1.08, 1.08, 1); }
+}
+@keyframes salimNavActiveGlow {
+  0%, 100% { opacity: 0.62; transform: scale3d(0.94, 0.94, 1); }
+  50% { opacity: 1; transform: scale3d(1.08, 1.08, 1); }
+}
+
+@-webkit-keyframes salimNavHalo {
+  0%, 100% { opacity: 0.64; -webkit-transform: scale3d(0.96, 0.96, 1); transform: scale3d(0.96, 0.96, 1); }
+  50% { opacity: 1; -webkit-transform: scale3d(1.05, 1.05, 1); transform: scale3d(1.05, 1.05, 1); }
+}
+@keyframes salimNavHalo {
+  0%, 100% { opacity: 0.64; transform: scale3d(0.96, 0.96, 1); }
+  50% { opacity: 1; transform: scale3d(1.05, 1.05, 1); }
+}
+
+@-webkit-keyframes salimNavSelectPulse {
+  0% { opacity: 0.95; -webkit-transform: scale3d(0.75, 0.75, 1); transform: scale3d(0.75, 0.75, 1); }
+  100% { opacity: 0; -webkit-transform: scale3d(1.22, 1.22, 1); transform: scale3d(1.22, 1.22, 1); }
+}
+@keyframes salimNavSelectPulse {
+  0% { opacity: 0.95; transform: scale3d(0.75, 0.75, 1); }
+  100% { opacity: 0; transform: scale3d(1.22, 1.22, 1); }
+}
+
+/* Smooth non-destructive Fade + Slide page transition on section change */
+.salim-stage-enter-next-a,
+.salim-stage-enter-next-b {
+  -webkit-animation: salimStageSlideNext 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: salimStageSlideNext 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.salim-stage-enter-prev-a,
+.salim-stage-enter-prev-b {
+  -webkit-animation: salimStageSlidePrev 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: salimStageSlidePrev 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.salim-stage-enter-fade-a,
+.salim-stage-enter-fade-b {
+  -webkit-animation: salimStageFadeOnly 200ms ease-out both;
+  animation: salimStageFadeOnly 200ms ease-out both;
+  will-change: opacity;
+}
+
+@-webkit-keyframes salimStageSlideNext {
+  0% { opacity: 0.42; -webkit-transform: translate3d(-10px, 2px, 0); transform: translate3d(-10px, 2px, 0); }
+  100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes salimStageSlideNext {
+  0% { opacity: 0.42; transform: translate3d(-10px, 2px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@-webkit-keyframes salimStageSlidePrev {
+  0% { opacity: 0.42; -webkit-transform: translate3d(10px, 2px, 0); transform: translate3d(10px, 2px, 0); }
+  100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes salimStageSlidePrev {
+  0% { opacity: 0.42; transform: translate3d(10px, 2px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@-webkit-keyframes salimStageFadeOnly {
+  0% { opacity: 0.52; }
+  100% { opacity: 1; }
+}
+@keyframes salimStageFadeOnly {
+  0% { opacity: 0.52; }
+  100% { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Android Screen Density & Dynamic Tab-Count Rules
+   -------------------------------------------------------------------------- */
+@media (max-width: 440px) {
+  .salim-nav-dock-wrap {
+    padding: 4px 4px 8px;
+    padding: 4px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  nav.salim-nav {
+    width: 100%;
+    min-height: 70px;
+    padding: 6px 5px 9px;
+  }
+  .salim-nav__item {
+    padding: 4px 1px 5px;
+  }
+  .salim-nav__icon-wrap {
+    width: 26px;
+    height: 26px;
+  }
+  .salim-nav__label {
+    margin-top: 3px;
+    font-size: 10px;
+    font-size: clamp(9.5px, 2.65vw, 11px);
+    letter-spacing: -0.15px;
+  }
+  .salim-nav__halo {
+    top: -8px;
+    right: -9px;
+    bottom: -8px;
+    left: -9px;
+  }
+
+  nav.salim-nav[data-count="6"] .salim-nav__icon-wrap,
+  nav.salim-nav[data-count="7"] .salim-nav__icon-wrap {
+    width: 23px;
+    height: 23px;
+  }
+  nav.salim-nav[data-count="6"] .salim-nav__label,
+  nav.salim-nav[data-count="7"] .salim-nav__label {
+    font-size: 8.8px;
+    font-size: clamp(8.2px, 2.25vw, 10px);
+    letter-spacing: -0.25px;
+  }
+}
+
+@media (min-width: 640px) {
+  nav.salim-nav {
+    min-height: 84px;
+    padding: 8px 14px 11px;
+  }
+  .salim-nav__icon-wrap {
+    width: 32px;
+    height: 32px;
+  }
+  .salim-nav__label {
+    font-size: 13px;
+  }
+  nav.salim-nav[data-count="7"] .salim-nav__label {
+    font-size: 11.5px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accessible Reduced Motion Mode (Keeps active clarity, soft flash & gentle ripple;
+   removes continuous ambient loops and long displacements)
+   -------------------------------------------------------------------------- */
+nav.salim-nav.salim-nav--reduced .salim-nav__frame-pulse,
+nav.salim-nav.salim-nav--reduced .salim-nav__bg-fx,
+nav.salim-nav.salim-nav--reduced .salim-nav__rim-host,
+nav.salim-nav.salim-nav--reduced .salim-nav__active-glow,
+nav.salim-nav.salim-nav--reduced .salim-nav__halo {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+
+nav.salim-nav.salim-nav--reduced .salim-nav__active-glow,
+nav.salim-nav.salim-nav--reduced .salim-nav__halo {
+  opacity: 0.94;
+}
+
+nav.salim-nav.salim-nav--reduced .salim-nav__indicator-slider.is-animated {
+  -webkit-transition-duration: 180ms;
+  transition-duration: 180ms;
+}
+
+nav.salim-nav.salim-nav--reduced .salim-nav__item,
+nav.salim-nav.salim-nav--reduced .salim-nav__icon-wrap,
+nav.salim-nav.salim-nav--reduced .salim-nav__label {
+  -webkit-transition-duration: 150ms;
+  transition-duration: 150ms;
+}
+
+nav.salim-nav.salim-nav--reduced .salim-nav__touch-ripple {
+  -webkit-animation: salimNavTouchRippleReduced 260ms ease-out forwards;
+  animation: salimNavTouchRippleReduced 260ms ease-out forwards;
+}
+
+nav.salim-nav.salim-nav--reduced .salim-nav__press-flash {
+  -webkit-animation-duration: 220ms;
+  animation-duration: 220ms;
+}
+
+@-webkit-keyframes salimNavTouchRippleReduced {
+  0% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1);
+    opacity: 0.65;
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale3d(0.95, 0.95, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(0.95, 0.95, 1);
+    opacity: 0;
+  }
+}
+@keyframes salimNavTouchRippleReduced {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.95, 0.95, 1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salim-nav__frame-pulse,
+  .salim-nav__bg-fx,
+  .salim-nav__rim-host,
+  .salim-nav__active-glow,
+  .salim-nav__halo {
+    -webkit-animation: none !important;
+    animation: none !important;
+  }
+  .salim-nav__active-glow,
+  .salim-nav__halo {
+    opacity: 0.94;
+  }
+  .salim-nav__indicator-slider.is-animated {
+    -webkit-transition-duration: 180ms;
+    transition-duration: 180ms;
+  }
+  .salim-nav__item,
+  .salim-nav__icon-wrap,
+  .salim-nav__label {
+    -webkit-transition-duration: 150ms;
+    transition-duration: 150ms;
+  }
+  .salim-nav__touch-ripple {
+    -webkit-animation: salimNavTouchRippleReduced 260ms ease-out forwards;
+    animation: salimNavTouchRippleReduced 260ms ease-out forwards;
+  }
+  .salim-stage-enter-next-a,
+  .salim-stage-enter-next-b,
+  .salim-stage-enter-prev-a,
+  .salim-stage-enter-prev-b {
+    -webkit-animation: salimStageFadeOnly 160ms ease-out both;
+    animation: salimStageFadeOnly 160ms ease-out both;
+  }
+}
