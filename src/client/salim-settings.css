@@ -11,11 +11,14 @@
 
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 6px 12px 104px;
-  padding: 6px clamp(10px, 3vw, 18px) clamp(96px, 24vw, 128px);
+  margin: 0;
+  min-height: 100%;
+  min-height: calc(100vh - 88px);
+  min-height: calc(100dvh - 88px);
+  padding: 10px 12px 104px;
+  padding: clamp(10px, 3vw, 18px) clamp(12px, 3.2vw, 18px) clamp(96px, 24vw, 128px);
   display: -webkit-box;
   display: -webkit-flex;
   display: flex;
@@ -25,11 +28,53 @@
   flex-direction: column;
   gap: 14px;
   color: #fffaf0;
+  background-color: #050608;
+  background:
+    -webkit-radial-gradient(50% 8%, ellipse cover, rgba(96, 61, 14, 0.36), transparent 46%),
+    -webkit-linear-gradient(295deg, #090805, #030407 56%, #080502);
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(96, 61, 14, 0.36), transparent 46%),
+    linear-gradient(155deg, #090805, #030407 56%, #080502);
   font-family: 'Cairo', sans-serif;
   direction: rtl;
   text-align: right;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
+}
+
+.sset-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    -webkit-radial-gradient(12% 18%, circle cover, rgba(255, 178, 32, 0.14), transparent 32%),
+    -webkit-radial-gradient(86% 24%, circle cover, rgba(255, 196, 54, 0.09), transparent 30%),
+    -webkit-radial-gradient(50% 96%, circle cover, rgba(255, 174, 28, 0.12), transparent 44%);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 178, 32, 0.14), transparent 32%),
+    radial-gradient(circle at 86% 24%, rgba(255, 196, 54, 0.09), transparent 30%),
+    radial-gradient(circle at 50% 96%, rgba(255, 174, 28, 0.12), transparent 44%);
+}
+
+.salim-obsidian-shell,
+.salim-obsidian-shell > main {
+  background-color: #050608 !important;
+  background:
+    -webkit-radial-gradient(50% 8%, ellipse cover, rgba(96, 61, 14, 0.36), transparent 46%),
+    -webkit-linear-gradient(295deg, #090805, #030407 56%, #080502) !important;
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(96, 61, 14, 0.36), transparent 46%),
+    linear-gradient(155deg, #090805, #030407 56%, #080502) !important;
+}
+
+.salim-obsidian-shell .salim-nav-dock-wrap {
+  background-color: rgba(5, 6, 8, 0.94);
+  background: -webkit-linear-gradient(top, rgba(5, 6, 8, 0) 0%, rgba(5, 6, 8, 0.88) 54%, #050608 100%);
+  background: linear-gradient(180deg, rgba(5, 6, 8, 0) 0%, rgba(5, 6, 8, 0.88) 54%, #050608 100%);
 }
 
 .sset-screen *,

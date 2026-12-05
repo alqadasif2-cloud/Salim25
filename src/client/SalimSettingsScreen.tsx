@@ -232,6 +232,7 @@ export function SalimSettingsScreen({
 
   return (
     <section className="sset-screen" dir="rtl" aria-label="إعدادات الرحلة">
+      <div className="sset-bg" aria-hidden="true" />
       <header className="sset-hero">
         <div className="sset-3d-badge" aria-hidden="true">
           {!gearErr ? (

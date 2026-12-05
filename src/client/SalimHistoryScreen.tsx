@@ -266,6 +266,7 @@ export function SalimHistoryScreen({
 
   return (
     <section className="sh-screen" dir="rtl" aria-label="سجل الصفقات">
+      <div className="sh-bg" aria-hidden="true" />
       <header className="sh-hero">
         <div className="sh-hero-right">
           <div className="sh-3d-badge" aria-hidden="true">
