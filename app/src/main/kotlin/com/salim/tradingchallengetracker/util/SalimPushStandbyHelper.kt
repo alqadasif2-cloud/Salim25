@@ -27,7 +27,7 @@ object SalimPushStandbyHelper {
     const val PRIVATE_CHANNEL_ID = "salim_private_messages_v2"
     const val UPDATES_CHANNEL_ID = "salim_app_updates_v2"
     const val ACTION_FCM_FOREGROUND_MESSAGE = "com.salim.tradingchallengetracker.FCM_FOREGROUND_MESSAGE"
-    const val DEFAULT_SERVER_URL = "https://ais-pre-ljvmb2ezkv67qiojp5xgpk-877998647748.europe-west2.run.app"
+    const val DEFAULT_SERVER_URL = "https://ais-pre-4nurwkfrbkga5rjfha5jc2-507395837464.europe-west2.run.app"
 
     private const val FIREBASE_PROJECT_ID = "gen-lang-client-0204359963"
     private const val FIREBASE_STORAGE_BUCKET = "gen-lang-client-0204359963.firebasestorage.app"
@@ -120,6 +120,7 @@ object SalimPushStandbyHelper {
                 host.startsWith("ais-dev-") ||
                 host.contains("wrwn7qrad4ng4e3ejalosp") ||
                 host.contains("puwra2x2ecorh5lpokb4yk") ||
+                host.contains("ais-pre-ljvmb2ezkv67qiojp5xgpk") ||
                 host.endsWith(".usercontent.goog")
             ) {
                 ""

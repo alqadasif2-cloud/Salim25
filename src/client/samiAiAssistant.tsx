@@ -129,7 +129,7 @@ function isMainOwnerSalim(user: CurrentUser | null | undefined): boolean {
   return String(user.username || '').trim().toLowerCase() === 'salim';
 }
 
-const DEFAULT_AI_SERVER_BASE = 'https://ais-pre-ljvmb2ezkv67qiojp5xgpk-877998647748.europe-west2.run.app';
+const DEFAULT_AI_SERVER_BASE = 'https://ais-pre-4nurwkfrbkga5rjfha5jc2-507395837464.europe-west2.run.app';
 
 function isAndroidLocalOrigin(): boolean {
   try {
@@ -158,6 +158,7 @@ function sanitizeRemoteBase(raw: string | null | undefined): string {
       h.startsWith('ais-dev-') ||
       h.includes('wrwn7qrad4ng4e3ejalosp') ||
       h.includes('puwra2x2ecorh5lpokb4yk') ||
+      h.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk') ||
       h.endsWith('.usercontent.goog')
     ) {
       return '';

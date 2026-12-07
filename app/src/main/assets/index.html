@@ -21,12 +21,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="/assets/aistudio/salim-login-bg.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/stations-world-map.png" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/balance-card-bg.png" fetchpriority="high">
     <script>
       (function () {
         try {
           var statusMap = window.__salimPredecodedStatus = window.__salimPredecodedStatus || {};
           var refs = window.__salimPredecodedImages = window.__salimPredecodedImages || {};
-          var srcs = ['/assets/aistudio/salim-login-bg.webp'];
+          var srcs = [
+            '/assets/aistudio/salim-login-bg.webp',
+            '/assets/stations-world-map.png',
+            '/assets/balance-card-bg.png',
+            '/assets/stations-house-3d.png',
+            '/assets/history-ledger-3d.jpg',
+            '/assets/history-trophy-3d.jpg',
+            '/assets/settings-gear-3d.jpg',
+            '/assets/settings-capital-3d.jpg',
+            '/assets/settings-guide-3d.jpg',
+            '/assets/settings-rocket-3d.jpg',
+            '/app-icon.png'
+          ];
           for (var i = 0; i < srcs.length; i++) {
             (function (src) {
               var img = new Image();
@@ -36,7 +50,11 @@
               var markReady = function () {
                 if (img.naturalWidth > 0 && img.naturalHeight > 0) {
                   if (typeof img.decode === 'function') {
-                    img.decode().then(function () { statusMap[src] = 'ready'; })['catch'](function () { statusMap[src] = 'ready'; });
+                    img.decode().then(function () {
+                      statusMap[src] = 'ready';
+                    })['catch'](function () {
+                      statusMap[src] = 'ready';
+                    });
                   } else {
                     statusMap[src] = 'ready';
                   }
@@ -52,10 +70,11 @@
         } catch (e) {}
       })();
     </script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"></noscript>
     <!-- Visual Compatibility Engine for Older Android WebViews & Modern Browsers -->
-    <script src="/assets/sami-legacy-compat.js?v=20261126b"></script>
+    <script src="/assets/sami-legacy-compat.js?v=20261206a"></script>
     <script>
       // Automatically refresh stale client user cache from previous sessions
       try {
@@ -123,11 +142,13 @@
       } catch(e) {}
     </script>
     <link rel="stylesheet" crossorigin href="/assets/index-D5y8_Xmj.css">
-    <link rel="stylesheet" crossorigin href="/assets/sami-visual-compat.css?v=20261126b">
+    <link rel="stylesheet" crossorigin href="/assets/sami-visual-compat.css?v=20261203e">
     <link rel="stylesheet" crossorigin href="/assets/sami-login-fx.css?v=20261204m">
-    <link rel="stylesheet" crossorigin href="/assets/salim-bottom-nav.css?v=20261130e">
+    <link rel="stylesheet" crossorigin href="/assets/salim-bottom-nav.css?v=20261203e">
     <link rel="stylesheet" crossorigin href="/assets/salim-stations.css?v=20261204k">
-    <link rel="stylesheet" crossorigin href="/assets/salim-homepage.css?v=20261130q">
+    <link rel="stylesheet" crossorigin href="/assets/salim-homepage.css?v=20261204k">
+    <link rel="stylesheet" crossorigin href="/assets/salim-history.css?v=20261204n">
+    <link rel="stylesheet" crossorigin href="/assets/salim-settings.css?v=20261204n">
     <style>
       /* Ensure ligature icons don't flash raw English text while font is loading */
       .material-symbols-rounded, .material-symbols-filled {
@@ -170,18 +191,20 @@
   <body class="bg-[#050811] text-slate-100 font-['Cairo',sans-serif] antialiased selection:bg-amber-500 selection:text-black overflow-x-hidden min-h-screen relative">
     <!-- Background Wallpaper -->
     <div class="salim-app-bg" aria-hidden="true">
-      <img src="/background_image.jpg" alt="Salim Trading Wallpaper" />
+      <img src="/background_image.jpg" alt="Salim Trading Wallpaper" loading="eager" decoding="sync" fetchpriority="high" />
       <div class="overlay"></div>
     </div>
     <div id="root" class="relative z-0"></div>
     <script type="module" crossorigin src="/assets/sami-login.js?v=20261204m"></script>
-    <script type="module" crossorigin src="/assets/salim-bottom-nav.js?v=20261130e"></script>
+    <script type="module" crossorigin src="/assets/salim-bottom-nav.js?v=20261203e"></script>
     <script type="module" crossorigin src="/assets/salim-stations.js?v=20261204k"></script>
-    <script type="module" crossorigin src="/assets/salim-homepage.js?v=20261130q"></script>
-    <script type="module" crossorigin src="/assets/index-DoqMLvwt.js?v=20261130h"></script>
-    <script defer src="/assets/sami-channels-fx.js?v=20261126c"></script>
-    <script defer src="/assets/sami-push-helper.js?v=20261126c"></script>
-    <script type="module" crossorigin src="/assets/sami-updater.js?v=20261126c"></script>
-    <script type="module" crossorigin src="/assets/sami-ai-assistant.js?v=20261126c"></script>
+    <script type="module" crossorigin src="/assets/salim-homepage.js?v=20261204k"></script>
+    <script type="module" crossorigin src="/assets/salim-history.js?v=20261204n"></script>
+    <script type="module" crossorigin src="/assets/salim-settings.js?v=20261204n"></script>
+    <script type="module" crossorigin src="/assets/index-DoqMLvwt.js?v=20261206a"></script>
+    <script defer src="/assets/sami-channels-fx.js?v=20261203e"></script>
+    <script defer src="/assets/sami-push-helper.js?v=20261206a"></script>
+    <script type="module" crossorigin src="/assets/sami-updater.js?v=20261206a"></script>
+    <script type="module" crossorigin src="/assets/sami-ai-assistant.js?v=20261206a"></script>
   </body>
 </html>

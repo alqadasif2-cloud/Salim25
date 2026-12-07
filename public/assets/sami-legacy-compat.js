@@ -100,8 +100,7 @@
     var supportsConic = safeCssSupports('background-image', 'conic-gradient(from 0deg, #000, #fff)');
 
     var isLegacyAndroid = isAndroid && (
-      androidVer < 12 ||
-      (chromeVer > 0 && chromeVer < 111) ||
+      (chromeVer > 0 ? chromeVer < 111 : androidVer < 12) ||
       !supportsBackdrop ||
       !supportsOklch ||
       !supportsAtLayer

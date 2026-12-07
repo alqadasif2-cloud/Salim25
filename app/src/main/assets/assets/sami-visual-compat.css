@@ -841,8 +841,6 @@ nav,
     inset 0 1px 0 rgba(254, 243, 199, 0.22),
     0 12px 30px rgba(0, 0, 0, 0.65),
     0 0 22px rgba(245, 158, 11, 0.16) !important;
-  -webkit-animation: salimCardReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation: salimCardReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .salim-avatar-halo {
@@ -893,8 +891,6 @@ nav,
     inset 0 -1px 0 rgba(251, 191, 36, 0.12),
     0 14px 36px rgba(0, 0, 0, 0.55),
     0 0 28px rgba(245, 158, 11, 0.22) !important;
-  -webkit-animation: salimCardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
-  animation: salimCardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
 }
 
 .salim-pkg-chip {
@@ -1209,8 +1205,57 @@ nav,
 }
 
 /* ==========================================================================
-   11.4 CHANNELS GRID & ELECTRIC ARC CARD CONTAINERS
+   11.4 CHANNELS LIST (DEFAULT) / GRID & ELECTRIC ARC CARD CONTAINERS
    ========================================================================== */
+.salim-ch-view-toggle {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  background: linear-gradient(135deg, rgba(44, 32, 11, 0.85) 0%, rgba(13, 18, 32, 0.92) 100%);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-box-shadow: 0 0 12px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(254, 243, 199, 0.2);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(254, 243, 199, 0.2);
+  -webkit-transition: border-color 160ms ease, background 160ms ease, -webkit-transform 130ms ease;
+  transition: border-color 160ms ease, background 160ms ease, transform 130ms ease;
+}
+
+.salim-ch-view-toggle:hover {
+  border-color: rgba(253, 224, 71, 0.86);
+}
+
+.salim-ch-view-toggle:active {
+  -webkit-transform: scale3d(0.95, 0.95, 1);
+  transform: scale3d(0.95, 0.95, 1);
+}
+
+.salim-channels-list {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.salim-channels-list .salim-ch-card {
+  min-height: 74px;
+  border-radius: 1.25rem;
+}
+
 .salim-channels-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -1243,8 +1288,6 @@ nav,
     0 0 14px rgba(245, 158, 11, 0.10) !important;
   -webkit-transition: -webkit-transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-  -webkit-animation: salimCardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation: salimCardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .salim-ch-card-clip {
@@ -1398,8 +1441,6 @@ nav,
     0 0 28px rgba(245, 158, 11, 0.30) !important;
   -webkit-transition: -webkit-transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-  -webkit-animation: salimCardReveal 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-  animation: salimCardReveal 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }
 
 .salim-pm-spotlight::after {

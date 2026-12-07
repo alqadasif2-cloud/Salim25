@@ -5780,9 +5780,9 @@ if (typeof window !== "undefined" && window.Storage) {
   }
 }
 var SAMI_EXPECTED_APP_ID = "com.salim.tradingchallengetracker";
-var SAMI_FALLBACK_VERSION_CODE = 17;
-var SAMI_FALLBACK_VERSION_NAME2 = "1.3.3";
-var DEFAULT_SAMI_SERVER_URL = "https://ais-pre-ljvmb2ezkv67qiojp5xgpk-877998647748.europe-west2.run.app";
+var SAMI_FALLBACK_VERSION_CODE = 18;
+var SAMI_FALLBACK_VERSION_NAME2 = "1.3.4";
+var DEFAULT_SAMI_SERVER_URL = "https://ais-pre-4nurwkfrbkga5rjfha5jc2-507395837464.europe-west2.run.app";
 var SHARED_FIRESTORE_LATEST_DOC_URL2 = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0204359963/databases/ai-studio-salimtradingchal-bcaa5f8f-e98b-4bbc-970c-93cebfd67fe2/documents/app_updates/latest";
 function isAndroidLocalAssetOrigin() {
   try {
@@ -5798,7 +5798,7 @@ function sanitizeProductionServerUrl2(rawUrl) {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== "https:") return "";
     const host = parsed.hostname.toLowerCase();
-    if (!host || host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "appassets.androidplatform.net" || host.startsWith("ais-dev-") || host.includes("wrwn7qrad4ng4e3ejalosp") || host.includes("puwra2x2ecorh5lpokb4yk") || host.endsWith(".usercontent.goog")) {
+    if (!host || host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "appassets.androidplatform.net" || host.startsWith("ais-dev-") || host.includes("wrwn7qrad4ng4e3ejalosp") || host.includes("puwra2x2ecorh5lpokb4yk") || host.includes("ais-pre-ljvmb2ezkv67qiojp5xgpk") || host.endsWith(".usercontent.goog")) {
       return "";
     }
     return parsed.origin.replace(/\/+$/, "");

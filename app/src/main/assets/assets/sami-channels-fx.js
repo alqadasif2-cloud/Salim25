@@ -935,7 +935,7 @@
   }
 
   function probeVisibleCardsByRect() {
-    var grid = document.querySelector('.salim-channels-grid');
+    var grid = document.querySelector('.salim-channels-grid, .salim-channels-list');
     if (!grid) return;
     var cards = grid.querySelectorAll('.salim-ch-card[data-salim-ch-id]');
     var viewH = window.innerHeight || docEl.clientHeight || 800;
@@ -954,11 +954,19 @@
   }
 
   function observeVisibleChannelCards() {
-    var grid = document.querySelector('.salim-channels-grid');
+    var grid = document.querySelector('.salim-channels-grid, .salim-channels-list');
     if (!grid) {
       visibleCards.clear();
       observedGrid = null;
       return;
+    }
+
+    if (observedGrid && observedGrid !== grid) {
+      visibleCards.clear();
+      observedCards = typeof WeakSet === 'function' ? new WeakSet() : null;
+      if (cardObserver) cardObserver.disconnect();
+      detachSlot(slotPrimary);
+      detachSlot(slotFading);
     }
 
     if (typeof IntersectionObserver === 'function' && !cardObserver) {

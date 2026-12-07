@@ -18,14 +18,14 @@
     try {
       if (typeof window.getSamiServerBaseUrl === 'function') {
         var b = String(window.getSamiServerBaseUrl() || '').trim();
-        if (b && !b.includes('wrwn7qrad4ng4e3ejalosp')) return b.replace(/\/+$/, '');
+        if (b && !b.includes('wrwn7qrad4ng4e3ejalosp') && !b.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk')) return b.replace(/\/+$/, '');
       }
       var s = localStorage.getItem('sami_push_server_url');
-      if (s && s.startsWith('https://') && !s.includes('wrwn7qrad4ng4e3ejalosp')) {
+      if (s && s.startsWith('https://') && !s.includes('wrwn7qrad4ng4e3ejalosp') && !s.includes('ais-pre-ljvmb2ezkv67qiojp5xgpk')) {
         return s.replace(/\/+$/, '');
       }
     } catch (_) {}
-    return 'https://ais-pre-ljvmb2ezkv67qiojp5xgpk-877998647748.europe-west2.run.app';
+    return 'https://ais-pre-4nurwkfrbkga5rjfha5jc2-507395837464.europe-west2.run.app';
   }
 
   function getSession() {

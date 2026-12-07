@@ -686,19 +686,6 @@
   100% { transform: rotate(360deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .salim-webp-tracer-aura,
-  .salim-webp-tracer-core,
-  .salim-webp-submit-btn,
-  .salim-webp-btn-fade-glow,
-  .salim-webp-btn-sheen,
-  .salim-webp-btn-arrow,
-  .salim-motion-layer *,
-  .salim-motion-layer *::before,
-  .salim-motion-layer *::after {
-    animation: none !important;
-  }
-}
 
 /* ==========================================================================
    SALIM LOGIN MOTION ARTWORK OVERLAY (CANDLES, MAP ROUTES, LOGO ORBIT, BULL, FRAME)

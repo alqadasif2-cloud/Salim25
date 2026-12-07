@@ -221,10 +221,26 @@ class MainActivity : ComponentActivity() {
                                     response.mimeType = "image/jpeg"
                                 checkPath.endsWith(".svg", ignoreCase = true) ->
                                     response.mimeType = "image/svg+xml"
+                                checkPath.endsWith(".webp", ignoreCase = true) ->
+                                    response.mimeType = "image/webp"
+                                checkPath.endsWith(".mp4", ignoreCase = true) ->
+                                    response.mimeType = "video/mp4"
+                                checkPath.endsWith(".webm", ignoreCase = true) ->
+                                    response.mimeType = "video/webm"
+                                checkPath.endsWith(".woff2", ignoreCase = true) ->
+                                    response.mimeType = "font/woff2"
+                                checkPath.endsWith(".woff", ignoreCase = true) ->
+                                    response.mimeType = "font/woff"
+                                checkPath.endsWith(".ttf", ignoreCase = true) ->
+                                    response.mimeType = "font/ttf"
+                                checkPath.endsWith(".otf", ignoreCase = true) ->
+                                    response.mimeType = "font/otf"
+                                checkPath.endsWith(".wasm", ignoreCase = true) ->
+                                    response.mimeType = "application/wasm"
                             }
                             val headers = (response.responseHeaders ?: emptyMap()).toMutableMap()
                             headers["Access-Control-Allow-Origin"] = "*"
-                            headers["Cache-Control"] = "no-cache"
+                            headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
                             response.responseHeaders = headers
                             return response
                         }
@@ -332,6 +348,24 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
+        // Invalidate stale WebView disk/code cache whenever APK is newly installed or upgraded
+        try {
+            @Suppress("DEPRECATION")
+            val pkgInfo = packageManager.getPackageInfo(packageName, 0)
+            val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pkgInfo.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                pkgInfo.versionCode.toLong()
+            }
+            val assetStamp = "${vCode}_${pkgInfo.lastUpdateTime}"
+            val prevStamp = prefs.getString("webview_asset_stamp", "")
+            if (prevStamp != assetStamp) {
+                webView.clearCache(true)
+                prefs.edit().putString("webview_asset_stamp", assetStamp).apply()
+            }
+        } catch (_: Throwable) {}
 
         val initialDeepLink = extractDeepLinkJson(intent)
         val initialUrl = if (initialDeepLink != null) {
@@ -468,13 +502,13 @@ class MainActivity : ComponentActivity() {
                 }
                 JSONObject().apply {
                     put("versionCode", vCode)
-                    put("versionName", pkgInfo.versionName ?: "1.3.3")
+                    put("versionName", pkgInfo.versionName ?: "1.3.4")
                     put("applicationId", packageName)
                     put("isAndroidNative", true)
                     put("sdkInt", Build.VERSION.SDK_INT)
                 }.toString()
             } catch (_: Throwable) {
-                """{"versionCode":17,"versionName":"1.3.3","applicationId":"$packageName","isAndroidNative":true}"""
+                """{"versionCode":18,"versionName":"1.3.4","applicationId":"$packageName","isAndroidNative":true}"""
             }
         }
 

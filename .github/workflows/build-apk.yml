@@ -81,9 +81,14 @@ jobs:
           else
             echo "⚠️ Notice: app/sami-signing-key.p12 missing. Gradle will fallback to debug signing."
           fi
-          echo "Verifying Android assets:"
-          if [ ! -f app/src/main/assets/index.html ] && [ -f index.html ]; then
-            cp index.html app/src/main/assets/index.html
+          echo "Synchronizing latest web UI & runtime assets into app/src/main/assets/..."
+          if command -v node >/dev/null 2>&1 && [ -f scripts/sync-android-assets.mjs ]; then
+            node scripts/sync-android-assets.mjs
+          else
+            mkdir -p app/src/main/assets
+            cp -f index.html app/src/main/assets/index.html
+            cp -rf public/. app/src/main/assets/
+            find app/src/main/assets -type f \( -name '*.tsx' -o -name '*.ts' -o -name '*.md' -o -name '*.txt' -o -name '*.map' \) -delete
           fi
           test -f app/src/main/assets/index.html
           ls -lh app/src/main/assets/
