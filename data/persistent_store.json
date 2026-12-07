@@ -12,23 +12,25 @@
       "warningsCount": 0,
       "verifiedChannels": {},
       "isRestrictedAdmin": false,
-      "createdAt": 1795405433904,
-      "updatedAt": 1795405433904
+      "isMessagingBlocked": false,
+      "createdAt": 1796583528137,
+      "updatedAt": 1796583528137
     },
     "76": {
       "id": 76,
       "username": "Salim0",
       "displayName": "Salim0",
-      "password": "7676762777",
-      "passwordHash": "c5752732519b7183c436cca3501f37808061e3f01e2ee957b565f38400f3316a",
-      "salt": "97f7cd43d93b4944796fc9db95767ff4",
+      "password": "767676",
+      "passwordHash": "",
+      "salt": "",
       "role": "owner",
       "avatarUrl": null,
       "warningsCount": 0,
       "verifiedChannels": {},
       "isRestrictedAdmin": true,
-      "createdAt": 1795297392613,
-      "updatedAt": 1795297481858
+      "isMessagingBlocked": false,
+      "createdAt": 1796583528137,
+      "updatedAt": 1796583528137
     },
     "77": {
       "id": 77,
@@ -44,6 +46,24 @@
       "isRestrictedAdmin": true,
       "createdAt": 1795297392613,
       "updatedAt": 1795297392613
+    },
+    "79": {
+      "id": 79,
+      "username": "Lina",
+      "displayName": "Lina",
+      "password": "545454",
+      "passwordHash": "",
+      "salt": "",
+      "role": "moderator",
+      "avatarUrl": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0469226875.firebasestorage.app/o/avatars%2Favatars_79_1795648887562_90rhqw.jpg?alt=media&mediaId=avatars_79_1795648887562_90rhqw",
+      "warningsCount": 0,
+      "verifiedChannels": {
+        "channel_1794981651687_gyym1": "77666"
+      },
+      "isRestrictedAdmin": false,
+      "isMessagingBlocked": false,
+      "createdAt": 1794959903354,
+      "updatedAt": 1795648893223
     }
   },
   "channels": {

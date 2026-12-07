@@ -196,9 +196,24 @@ async function requireVerifiedJwtUser(req: Request, res: Response): Promise<Auth
     avatarUrl: dbUser.avatarUrl || null,
     isGuest: false,
     isRestrictedAdmin: dbUser.id === 76 || dbUser.id === 77 || Boolean(dbUser.isRestrictedAdmin),
+    isMessagingBlocked: dbUser.id !== 1 && dbUser.role !== 'owner' && Boolean(dbUser.isMessagingBlocked),
   };
   req.user = verified;
   return verified;
+}
+
+function isMainOwnerSalimActor(user: AuthUser | null | undefined): boolean {
+  return Boolean(
+    user &&
+      Number(user.id) === 1 &&
+      user.role === 'owner' &&
+      !user.isRestrictedAdmin &&
+      String(user.username || '').trim().toLowerCase() === 'salim'
+  );
+}
+
+function isUserBlockedFromMessaging(user: AuthUser | null | undefined): boolean {
+  return Boolean(user && Number(user.id) !== 1 && user.role !== 'owner' && user.isMessagingBlocked);
 }
 
 // ============================================================================
@@ -269,6 +284,7 @@ apiRouter.post('/auth/session-token', async (req: Request, res: Response) => {
       avatarUrl: userRecord.avatarUrl || null,
       isGuest: false,
       isRestrictedAdmin: userRecord.id === 76 || userRecord.id === 77 || Boolean(userRecord.isRestrictedAdmin),
+      isMessagingBlocked: userRecord.id !== 1 && userRecord.role !== 'owner' && Boolean(userRecord.isMessagingBlocked),
     };
 
     const token = generateToken(authPayload);
@@ -316,6 +332,7 @@ apiRouter.post('/auth/login', async (req: Request, res: Response) => {
       avatarUrl: candidate.avatarUrl || null,
       isGuest: false,
       isRestrictedAdmin: candidate.id === 76 || candidate.id === 77 || Boolean(candidate.isRestrictedAdmin),
+      isMessagingBlocked: candidate.id !== 1 && candidate.role !== 'owner' && Boolean(candidate.isMessagingBlocked),
     };
 
     const token = generateToken(authPayload);
@@ -425,10 +442,26 @@ apiRouter.put('/users/:userId', async (req: Request, res: Response) => {
       return res.status(403).json({ error: 'غير مصرح لك بتعديل حساب مستخدم آخر' });
     }
     const patch = { ...(req.body || {}) };
+    if (patch.isMessagingBlocked !== undefined) {
+      if (!isMainOwnerSalimActor(actor)) {
+        return res.status(403).json({
+          error: 'فقط المالك Salim يمكنه حظر أو فك حظر المستخدمين من إرسال الرسائل.',
+          code: 'OWNER_ONLY',
+        });
+      }
+      if (userId === 1) {
+        return res.status(400).json({ error: 'لا يمكن حظر حساب المالك الرئيسي Salim.' });
+      }
+      const targetUser = await getUserById(userId);
+      if (targetUser && (targetUser.id === 1 || targetUser.role === 'owner')) {
+        return res.status(400).json({ error: 'لا يمكن حظر حساب مالك من إرسال الرسائل.' });
+      }
+    }
     if (!isAdminActor && actor.id === userId) {
       delete patch.role;
       delete patch.banned;
       delete patch.disabled;
+      delete patch.isMessagingBlocked;
     }
     const updated = await updateUserRecord(userId, patch);
     if (!updated) {
@@ -726,6 +759,12 @@ apiRouter.post('/channels/:channelId/messages', async (req: Request, res: Respon
   try {
     const user = await requireVerifiedJwtUser(req, res);
     if (!user) return;
+    if (isUserBlockedFromMessaging(user)) {
+      return res.status(403).json({
+        error: 'تم حظر حسابك من إرسال الرسائل إلى القنوات أو المشرفين أو القائد.',
+        code: 'MESSAGING_BLOCKED',
+      });
+    }
     const access = await checkChannelAccess(req.params.channelId, user);
     if (!access.allowed) {
       return res.status(403).json({ error: access.error });
@@ -840,6 +879,12 @@ apiRouter.post('/private-messages', async (req: Request, res: Response) => {
   try {
     const user = await requireVerifiedJwtUser(req, res);
     if (!user) return;
+    if (isUserBlockedFromMessaging(user)) {
+      return res.status(403).json({
+        error: 'تم حظر حسابك من إرسال الرسائل إلى القنوات أو المشرفين أو القائد.',
+        code: 'MESSAGING_BLOCKED',
+      });
+    }
     const body = req.body || {};
     const receiverId = Number(body.receiverId);
     if (!receiverId || !Number.isFinite(receiverId) || receiverId <= 0 || receiverId === user.id) {
@@ -1120,6 +1165,12 @@ apiRouter.post('/fcm/dispatch', async (req: Request, res: Response) => {
   try {
     const user = await requireVerifiedJwtUser(req, res);
     if (!user) return;
+    if (isUserBlockedFromMessaging(user)) {
+      return res.status(403).json({
+        error: 'تم حظر حسابك من إرسال الرسائل إلى القنوات أو المشرفين أو القائد.',
+        code: 'MESSAGING_BLOCKED',
+      });
+    }
     const {
       title,
       body,

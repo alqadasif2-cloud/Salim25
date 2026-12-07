@@ -12,6 +12,7 @@
         "avatarUrl": { "type": "string" },
         "warningsCount": { "type": "number" },
         "isRestrictedAdmin": { "type": "boolean" },
+        "isMessagingBlocked": { "type": "boolean", "description": "When true, user is blocked by Owner Salim from sending messages to channels, moderators, or leader." },
         "createdAt": { "type": "number" },
         "updatedAt": { "type": "number" }
       },

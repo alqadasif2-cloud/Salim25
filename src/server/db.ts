@@ -372,6 +372,7 @@ export interface UserRecord {
   warningsCount?: number;
   verifiedChannels?: Record<string, string>;
   isRestrictedAdmin?: boolean;
+  isMessagingBlocked?: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -402,6 +403,7 @@ export async function getUserById(userId: number): Promise<UserRecord | null> {
           warningsCount: Number(raw.warningsCount || 0),
           verifiedChannels: raw.verifiedChannels && typeof raw.verifiedChannels === 'object' ? raw.verifiedChannels : {},
           isRestrictedAdmin: Boolean(raw.isRestrictedAdmin || Number(raw.id || userId) === 76 || Number(raw.id || userId) === 77),
+          isMessagingBlocked: Number(raw.id || userId) !== 1 && raw.role !== 'owner' && Boolean(raw.isMessagingBlocked),
           createdAt: Number(raw.createdAt || Date.now()),
           updatedAt: Number(raw.updatedAt || Date.now()),
         };
@@ -496,6 +498,7 @@ export async function getUserByUsername(username: string): Promise<UserRecord | 
               warningsCount: Number(raw.warningsCount || 0),
               verifiedChannels: raw.verifiedChannels && typeof raw.verifiedChannels === 'object' ? raw.verifiedChannels : {},
               isRestrictedAdmin: Boolean(raw.isRestrictedAdmin || uid === 76 || uid === 77),
+              isMessagingBlocked: uid !== 1 && raw.role !== 'owner' && Boolean(raw.isMessagingBlocked),
               createdAt: Number(raw.createdAt || Date.now()),
               updatedAt: Number(raw.updatedAt || Date.now()),
             };
@@ -613,6 +616,7 @@ export async function createUserRecord(user: {
     avatarUrl: user.avatarUrl || null,
     warningsCount: 0,
     verifiedChannels: {},
+    isMessagingBlocked: false,
     createdAt: now,
     updatedAt: now,
   };
@@ -659,6 +663,7 @@ export async function updateUserRecord(
     avatarUrl?: string | null;
     warningsCount?: number;
     verifiedChannels?: Record<string, string>;
+    isMessagingBlocked?: boolean;
   }
 ): Promise<UserRecord | null> {
   const existing = await getUserById(userId);
@@ -691,6 +696,9 @@ export async function updateUserRecord(
   }
   if (patch.verifiedChannels !== undefined && typeof patch.verifiedChannels === 'object') {
     updated.verifiedChannels = patch.verifiedChannels;
+  }
+  if (patch.isMessagingBlocked !== undefined && userId !== 1 && updated.role !== 'owner') {
+    updated.isMessagingBlocked = Boolean(patch.isMessagingBlocked);
   }
 
   const firestoreDoc = {
@@ -900,6 +908,7 @@ export async function getAllUsersList(): Promise<Omit<UserRecord, 'passwordHash'
             warningsCount: Number(d.warningsCount || 0),
             verifiedChannels: d.verifiedChannels || {},
             isRestrictedAdmin: Boolean(d.isRestrictedAdmin || uid === 76 || uid === 77),
+            isMessagingBlocked: uid !== 1 && (uid === 1 ? 'owner' : (d.role || 'user')) !== 'owner' && Boolean(d.isMessagingBlocked),
             createdAt: Number(d.createdAt || Date.now()),
             updatedAt: Number(d.updatedAt || Date.now()),
           };
@@ -923,6 +932,7 @@ export async function getAllUsersList(): Promise<Omit<UserRecord, 'passwordHash'
               warningsCount: Number(d.warningsCount || 0),
               verifiedChannels: d.verifiedChannels || {},
               isRestrictedAdmin: Boolean(d.isRestrictedAdmin || uid === 76 || uid === 77),
+              isMessagingBlocked: uid !== 1 && (uid === 1 ? 'owner' : (d.role || 'user')) !== 'owner' && Boolean(d.isMessagingBlocked),
               createdAt: Number(d.createdAt || Date.now()),
               updatedAt: Number(d.updatedAt || Date.now()),
             };
@@ -949,6 +959,7 @@ export async function getAllUsersList(): Promise<Omit<UserRecord, 'passwordHash'
           warningsCount: d.warningsCount,
           verifiedChannels: d.verifiedChannels || {},
           isRestrictedAdmin: Boolean(d.isRestrictedAdmin || Number(d.id) === 76 || Number(d.id) === 77),
+          isMessagingBlocked: Number(d.id) !== 1 && d.role !== 'owner' && Boolean(d.isMessagingBlocked),
           createdAt: d.createdAt,
           updatedAt: d.updatedAt,
         };

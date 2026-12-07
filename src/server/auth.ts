@@ -14,6 +14,7 @@ export interface AuthUser {
   avatarUrl?: string | null;
   isGuest?: boolean;
   isRestrictedAdmin?: boolean;
+  isMessagingBlocked?: boolean;
 }
 
 declare global {
@@ -216,6 +217,7 @@ export function verifyToken(token: string): AuthUser | null {
       avatarUrl: payload.avatarUrl || null,
       isGuest: Boolean(payload.isGuest),
       isRestrictedAdmin: Boolean(payload.isRestrictedAdmin || Number(payload.id) === 76 || Number(payload.id) === 77),
+      isMessagingBlocked: Number(payload.id) !== 1 && String(payload.role || 'user') !== 'owner' && Boolean(payload.isMessagingBlocked),
     };
   } catch {
     return null;
