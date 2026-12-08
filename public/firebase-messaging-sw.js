@@ -1,8 +1,12 @@
-// Firebase Messaging & Web Push Service Worker for always-ready background notifications
+// Firebase Messaging & Web Push Service Worker for always-ready background & lock-screen notifications
 /* eslint-disable no-restricted-globals */
 
 const STANDBY_CACHE_NAME = 'salim-push-standby-v1';
 const STANDBY_CONFIG_KEY = '/__salim_push_standby__.json';
+const DEDUPE_CACHE_NAME = 'salim-sw-dedupe-v1';
+const DEDUPE_STATE_KEY = '/__salim_sw_dedupe__.json';
+
+const recentMessageIds = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -39,6 +43,34 @@ async function loadStandbyConfig() {
   }
 }
 
+async function markMessageSeenInSw(messageId) {
+  if (!messageId) return false;
+  if (recentMessageIds.includes(messageId)) return true;
+
+  recentMessageIds.push(messageId);
+  if (recentMessageIds.length > 120) recentMessageIds.shift();
+
+  try {
+    const cache = await caches.open(DEDUPE_CACHE_NAME);
+    const res = await cache.match(DEDUPE_STATE_KEY);
+    let list = [];
+    if (res) {
+      const parsed = await res.json();
+      if (Array.isArray(parsed)) list = parsed;
+    }
+    if (list.includes(messageId)) return true;
+    list.push(messageId);
+    if (list.length > 120) list = list.slice(-120);
+    await cache.put(
+      DEDUPE_STATE_KEY,
+      new Response(JSON.stringify(list), {
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+  } catch {}
+  return false;
+}
+
 function urlB64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -60,24 +92,25 @@ self.addEventListener('message', (event) => {
   } else if (msg.type === 'SALIM_SHOW_LOCAL_NOTIFICATION' && msg.payload) {
     const p = msg.payload;
     const msgId = p.messageId ? String(p.messageId) : '';
-    if (msgId) {
-      if (recentMessageIds.includes(msgId)) return;
-      recentMessageIds.push(msgId);
-      if (recentMessageIds.length > 80) recentMessageIds.shift();
-    }
     event.waitUntil(
-      self.registration.showNotification(p.title || 'Salim', {
-        body: p.body || 'وصلتك رسالة جديدة',
-        icon: p.icon || '/icon-192.png',
-        badge: '/icon-192.png',
-        vibrate: [250, 100, 250],
-        silent: false,
-        renotify: true,
-        dir: 'rtl',
-        lang: 'ar',
-        tag: msgId ? `salim-msg-${msgId}` : `salim-msg-${Date.now()}`,
-        data: p.data || { fromNotification: true },
-      }).catch(() => {})
+      (async () => {
+        if (msgId && (await markMessageSeenInSw(msgId))) return;
+        await self.registration
+          .showNotification(p.title || 'Salim', {
+            body: p.body || 'وصلتك رسالة جديدة',
+            icon: p.icon || '/icon-192.png',
+            badge: '/icon-192.png',
+            vibrate: [250, 100, 250],
+            silent: false,
+            renotify: true,
+            dir: 'rtl',
+            lang: 'ar',
+            tag: msgId ? `salim-msg-${msgId}` : `salim-msg-${Date.now()}`,
+            data: p.data || { fromNotification: true },
+            actions: [{ action: 'open', title: 'فتح المحادثة' }],
+          })
+          .catch(() => {});
+      })()
     );
   } else if (msg.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -131,8 +164,6 @@ self.addEventListener('pushsubscriptionchange', (event) => {
   );
 });
 
-const recentMessageIds = [];
-
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -148,16 +179,7 @@ self.addEventListener('push', (event) => {
 
   const payloadData = data && typeof data.data === 'object' && data.data ? data.data : data;
   const messageId = payloadData && payloadData.messageId ? String(payloadData.messageId) : '';
-
-  if (messageId) {
-    if (recentMessageIds.includes(messageId)) {
-      return;
-    }
-    recentMessageIds.push(messageId);
-    if (recentMessageIds.length > 60) {
-      recentMessageIds.shift();
-    }
-  }
+  const msgType = payloadData && payloadData.type ? String(payloadData.type) : '';
 
   const title =
     payloadData.title ||
@@ -179,6 +201,19 @@ self.addEventListener('push', (event) => {
       ? Number(payloadData.partnerId || payloadData.senderId || 0) || payloadData.partnerId || payloadData.senderId || ''
       : '';
 
+  const notifDetail = {
+    chatType: resolvedChatType,
+    channelId: resolvedChatType === 'channel' ? (payloadData.channelId || '') : '',
+    partnerId: resolvedPartnerId,
+    senderId: payloadData.senderId ? Number(payloadData.senderId) || payloadData.senderId : '',
+    senderName: payloadData.senderName || '',
+    messageId,
+    type: msgType,
+    title,
+    body,
+    fromNotification: true,
+  };
+
   const options = {
     body,
     icon: payloadData.icon || data.icon || '/icon-192.png',
@@ -189,23 +224,42 @@ self.addEventListener('push', (event) => {
     dir: 'rtl',
     lang: 'ar',
     timestamp: Number(payloadData.timestamp) || Date.now(),
-    data: {
-      chatType: resolvedChatType,
-      channelId: resolvedChatType === 'channel' ? (payloadData.channelId || '') : '',
-      partnerId: resolvedPartnerId,
-      senderId: payloadData.senderId ? Number(payloadData.senderId) || payloadData.senderId : '',
-      senderName: payloadData.senderName || '',
-      messageId,
-      fromNotification: true,
-    },
+    data: notifDetail,
     tag: messageId ? `salim-msg-${messageId}` : data.tag || `salim-msg-${Date.now()}`,
     renotify: true,
+    actions: [{ action: 'open', title: 'فتح المحادثة' }],
   };
 
   event.waitUntil(
-    self.registration.showNotification(title, options).catch(() =>
-      self.registration.showNotification('Salim', { body: 'وصلتك رسالة جديدة', icon: '/icon-192.png' })
-    )
+    (async () => {
+      if (messageId && (await markMessageSeenInSw(messageId))) {
+        return;
+      }
+
+      // Notify open tabs/windows and detect whether app is currently active & focused
+      let hasFocusedWindow = false;
+      try {
+        const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clientList) {
+          try {
+            if (client.focused && client.visibilityState === 'visible') {
+              hasFocusedWindow = true;
+            }
+            client.postMessage({
+              type: 'SALIM_SW_PUSH_RECEIVED',
+              detail: notifDetail,
+            });
+          } catch {}
+        }
+      } catch {}
+
+      // If app is closed, minimized, backgrounded, or this is a test push, ALWAYS display OS notification
+      if (!hasFocusedWindow || msgType === 'test') {
+        await self.registration.showNotification(title, options).catch(() =>
+          self.registration.showNotification('Salim', { body: 'وصلتك رسالة جديدة', icon: '/icon-192.png' })
+        );
+      }
+    })()
   );
 });
 

@@ -16,7 +16,9 @@ class SalimBootReceiver : BroadcastReceiver() {
         ) {
             val pendingResult = goAsync()
             try {
-                SalimPushStandbyHelper.ensureFirebaseStandby(context.applicationContext) {
+                val appCtx = context.applicationContext
+                SalimPushStandbyHelper.startBackgroundStandbyIfEligible(appCtx)
+                SalimPushStandbyHelper.ensureFirebaseStandby(appCtx) {
                     pendingResult.finish()
                 }
             } catch (_: Throwable) {

@@ -879,7 +879,7 @@ export async function registerDeviceToken(params: {
         }
       : null;
 
-  const cleanToken = String(params.token || cleanSub?.endpoint || '').trim();
+  const cleanToken = String(params.token || cleanSub?.endpoint || `standby:${params.deviceId || 'android'}`).trim();
   const cleanDeviceId = String(params.deviceId || 'web_default')
     .replace(/[^a-zA-Z0-9_-]/g, '_')
     .slice(0, 64);
@@ -895,7 +895,7 @@ export async function registerDeviceToken(params: {
     const sameEndpoint =
       cleanSub?.endpoint &&
       (rec.subscription?.endpoint === cleanSub.endpoint || rec.token === cleanSub.endpoint);
-    const sameToken = cleanToken && rec.token === cleanToken;
+    const sameToken = cleanToken && !cleanToken.startsWith('standby:') && rec.token === cleanToken;
     if (sameDevice || sameEndpoint || sameToken) {
       staleIds.push(key);
     }
@@ -1012,13 +1012,18 @@ async function sendAndroidFcmV1(
   const androidChannelId = resolveAndroidChannelId(payload.data);
 
   try {
+    // Send high-priority data-only payload so SalimFirebaseMessagingService.onMessageReceived()
+    // ALWAYS executes even when the Android app is closed/killed or screen is locked.
+    const fcmData: Record<string, string> = {
+      ...payload.data,
+      title: payload.title,
+      body: payload.body,
+      clickAction: 'OPEN_SALIM_CHAT',
+      channelIdAndroid: androidChannelId,
+    };
     const googleMessageId = await getMessaging(adminApp).send({
       token: fcmToken,
-      notification: {
-        title: payload.title,
-        body: payload.body,
-      },
-      data: payload.data,
+      data: fcmData,
       android: {
         priority: 'high',
         ttl: 86400 * 1000,
@@ -1026,15 +1031,6 @@ async function sendAndroidFcmV1(
           payload.data.chatType === 'private'
             ? `salim_pm_${payload.data.partnerId || payload.data.senderId || 'chat'}`
             : `salim_ch_${payload.data.channelId || 'general'}`,
-        notification: {
-          channelId: androidChannelId,
-          clickAction: 'OPEN_SALIM_CHAT',
-          priority: 'high',
-          visibility: 'public',
-          defaultSound: true,
-          defaultVibrateTimings: true,
-          tag: payload.data.messageId ? `salim-msg-${payload.data.messageId}` : undefined,
-        },
       },
     });
 
@@ -1252,7 +1248,7 @@ export async function sendNotificationToUsers(
           return;
         }
 
-        if (rec.platform === 'android' && rec.token && !rec.token.startsWith('https://')) {
+        if ((rec.platform === 'android' || rec.platform === 'android_standby') && rec.token && !rec.token.startsWith('https://') && !rec.token.startsWith('standby:')) {
           fcmInvoked = true;
           const res = await sendAndroidFcmV1(rec.token, {
             title: payload.title,
@@ -1619,29 +1615,117 @@ export async function dispatchAuthorizedChatPush(params: {
 export async function sendTestPushToUser(
   userId: number,
   customBody?: string
-): Promise<{ success: boolean; sentCount: number; queuedCount: number }> {
+): Promise<{ success: boolean; sentCount: number; queuedCount: number; cloudSynced: boolean }> {
   const uid = Number(userId || 0);
   if (!uid || uid <= 0 || uid >= 9_000_000) {
-    return { success: false, sentCount: 0, queuedCount: 0 };
+    return { success: false, sentCount: 0, queuedCount: 0, cloudSynced: false };
   }
-  const msgId = `test_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+  const now = Date.now();
+  const msgId = `test_${now}_${crypto.randomBytes(3).toString('hex')}`;
+  const title = '👑 اختبار إشعارات Salim';
+  const body = customBody || 'تم استلام الإشعار بنجاح! جهازك الآن يستقبل الرسائل سواء كان التطبيق مفتوحاً أو مقفلاً.';
+
+  let cloudSynced = false;
+  if (firestoreClient && !isFirestoreRestBackoffActive()) {
+    try {
+      const notifId = `notif_test_${now}_${uid}_${crypto.randomBytes(2).toString('hex')}`;
+      await firestoreClient
+        .collection(NOTIFICATIONS_COLLECTION)
+        .doc(notifId)
+        .set({
+          id: notifId,
+          type: 'test',
+          title,
+          body,
+          senderId: 0,
+          senderName: 'Salim',
+          senderRole: 'owner',
+          chatType: 'channel',
+          channelId: 'general_trading',
+          messageId: msgId,
+          targetUserIds: [uid],
+          fcmStatus: 'test_dispatched',
+          timestamp: now,
+        });
+      cloudSynced = true;
+    } catch {}
+  }
+
   const res = await sendNotificationToUsers([uid], {
-    title: '👑 اختبار إشعارات Salim',
-    body: customBody || 'تم استلام الإشعار بنجاح! جهازك الآن يستقبل الرسائل حتى عند قفل الشاشة.',
+    title,
+    body,
     chatType: 'channel',
     data: {
+      type: 'test',
       chatType: 'channel',
       channelId: 'general_trading',
-      senderId: '1',
+      senderId: '0',
       senderName: 'Salim',
       messageId: msgId,
     },
   });
   return {
-    success: res.success,
+    success: Boolean(res.success || cloudSynced),
     sentCount: res.sentCount,
     queuedCount: res.queuedCount || 0,
+    cloudSynced,
   };
+}
+
+export async function getPendingNotificationsForUser(
+  userId: number,
+  sinceTs = 0,
+  limit = 30
+): Promise<Array<Record<string, any>>> {
+  const uid = Number(userId || 0);
+  if (!uid || uid <= 0 || uid >= 9_000_000) return [];
+  if (!firestoreClient || isFirestoreRestBackoffActive()) return [];
+
+  await syncPrefsFromFirestore();
+  const minTs = sinceTs > 0 ? sinceTs : Date.now() - 30 * 60 * 1000;
+  const maxItems = Math.min(50, Math.max(1, Number(limit) || 30));
+
+  try {
+    const snap = await firestoreClient
+      .collection(NOTIFICATIONS_COLLECTION)
+      .where('timestamp', '>', minTs)
+      .orderBy('timestamp', 'asc')
+      .limit(120)
+      .get();
+
+    const items: Array<Record<string, any>> = [];
+    snap.forEach((doc: { id: string; data: () => any }) => {
+      const d = doc.data();
+      if (!d || d.type === 'fcm_device_token') return;
+      const targets = Array.isArray(d.targetUserIds) ? d.targetUserIds.map((x: any) => Number(x)) : [];
+      if (targets.length > 0 && !targets.includes(uid)) return;
+      const senderId = Number(d.senderId || 0);
+      const isTest = d.type === 'test';
+      if (!isTest && senderId === uid) return;
+      const chatType = d.chatType === 'private' || d.type === 'private_message' ? 'private' : 'channel';
+      const channelId = d.channelId ? String(d.channelId) : '';
+      const partnerId = Number(d.partnerId || senderId || 0);
+      if (!isTest && isRecipientMuted(uid, chatType, channelId, partnerId)) return;
+
+      items.push({
+        id: String(d.id || doc.id),
+        type: String(d.type || 'channel_important'),
+        title: String(d.title || 'Salim'),
+        body: String(d.body || 'رسالة جديدة'),
+        chatType,
+        channelId,
+        channelName: d.channelName ? String(d.channelName) : '',
+        partnerId: chatType === 'private' ? String(partnerId || '') : '',
+        senderId: String(senderId || ''),
+        senderName: String(d.senderName || 'Salim'),
+        messageId: String(d.messageId || d.id || doc.id),
+        timestamp: Number(d.timestamp || Date.now()),
+      });
+    });
+    return items.slice(-maxItems);
+  } catch {
+    return [];
+  }
 }
 
 function buildServerMessageSnippet(raw: any): string {
@@ -1833,7 +1917,7 @@ export async function startFirestorePushWatcher(): Promise<void> {
   firestoreWatcherMode = adminDb ? 'admin_sdk' : 'web_sdk';
   firestoreWatcherBootTs = Date.now();
   const maxRecoveryLookback = firestoreWatcherBootTs - 15 * 60 * 1000;
-  let minLiveTimestamp = firestoreWatcherBootTs - 15_000;
+  let minLiveTimestamp = firestoreWatcherBootTs - 120_000;
 
   if (firestoreAdminWritable) {
     try {

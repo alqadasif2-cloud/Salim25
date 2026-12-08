@@ -67,6 +67,7 @@ import {
   saveUserNotificationPrefs,
   saveUserNotificationPrefsAsync,
   getPushSystemDiagnostics,
+  getPendingNotificationsForUser,
   sendTestPushToUser,
 } from './fcm.ts';
 import { getAdminCredentialMode, isRunningOnVercel } from './gcpFirestoreAdmin.ts';
@@ -227,8 +228,8 @@ apiRouter.get('/health', (_req: Request, res: Response) => {
     ok: true,
     status: 'online',
     service: 'salim-api',
-    version: '1.3.4',
-    versionCode: 18,
+    version: '1.3.5',
+    versionCode: 19,
     runtimeMode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
     serverlessPlatform: isRunningOnVercel() ? 'vercel' : 'node',
     fcmCredentialMode: credentialMode,
@@ -1129,12 +1130,13 @@ apiRouter.post('/fcm/register', async (req: Request, res: Response) => {
     const user = await requireVerifiedJwtUser(req, res);
     if (!user) return;
     const { token, deviceId, platform, deviceModel, subscription } = req.body || {};
-    if (!token && !subscription?.endpoint) {
+    const isStandbyAndroid = platform === 'android_standby' && Boolean(deviceId);
+    if (!token && !subscription?.endpoint && !isStandbyAndroid) {
       return res.status(400).json({ error: 'رمز الجهاز أو اشتراك الإشعارات مطلوب' });
     }
 
     const record = await registerDeviceToken({
-      token: token || subscription?.endpoint,
+      token: token || subscription?.endpoint || (isStandbyAndroid ? `standby:${deviceId}` : ''),
       userId: user.id,
       username: user.displayName || user.username,
       deviceId,
@@ -1268,9 +1270,27 @@ apiRouter.post('/fcm/test', async (req: Request, res: Response) => {
       scheduled: false,
       sentCount: result.sentCount,
       queuedCount: result.queuedCount,
+      cloudSynced: result.cloudSynced,
     });
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'فشل إرسال الإشعار الاختباري' });
+  }
+});
+
+apiRouter.get('/fcm/pending-notifications', async (req: Request, res: Response) => {
+  try {
+    const user = await requireVerifiedJwtUser(req, res);
+    if (!user) return;
+    const sinceTs = Number(req.query?.since || 0) || 0;
+    const limit = Number(req.query?.limit || 30) || 30;
+    const notifications = await getPendingNotificationsForUser(user.id, sinceTs, limit);
+    return res.json({
+      success: true,
+      serverTime: Date.now(),
+      notifications,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'فشل جلب الإشعارات المعلقة' });
   }
 });
 

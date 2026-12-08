@@ -9,7 +9,9 @@ class SalimUpdateReplacedReceiver : BroadcastReceiver() {
         if (context != null && intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             val pendingResult = goAsync()
             try {
-                SalimPushStandbyHelper.ensureFirebaseStandby(context.applicationContext) {
+                val appCtx = context.applicationContext
+                SalimPushStandbyHelper.startBackgroundStandbyIfEligible(appCtx)
+                SalimPushStandbyHelper.ensureFirebaseStandby(appCtx) {
                     pendingResult.finish()
                 }
             } catch (_: Throwable) {

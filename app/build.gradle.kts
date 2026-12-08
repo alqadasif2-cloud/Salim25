@@ -12,8 +12,8 @@ android {
         applicationId = "com.salim.tradingchallengetracker"
         minSdk = 24
         targetSdk = 34
-        versionCode = 18
-        versionName = "1.3.4"
+        versionCode = 19
+        versionName = "1.3.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -146,6 +146,9 @@ dependencies {
 
     // AndroidX WebKit for offline local HTML/JS/CSS asset loading and PWA support
     implementation("androidx.webkit:webkit:1.11.0")
+
+    // WorkManager for reliable background notification watchdog and catch-up sync
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }
 
 if (file("google-services.json").exists()) {

@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
+import com.salim.tradingchallengetracker.util.SalimBackgroundPushService
 import com.salim.tradingchallengetracker.util.SalimPushStandbyHelper
 import org.json.JSONObject
 import java.io.File
@@ -502,13 +503,13 @@ class MainActivity : ComponentActivity() {
                 }
                 JSONObject().apply {
                     put("versionCode", vCode)
-                    put("versionName", pkgInfo.versionName ?: "1.3.4")
+                    put("versionName", pkgInfo.versionName ?: "1.3.5")
                     put("applicationId", packageName)
                     put("isAndroidNative", true)
                     put("sdkInt", Build.VERSION.SDK_INT)
                 }.toString()
             } catch (_: Throwable) {
-                """{"versionCode":18,"versionName":"1.3.4","applicationId":"$packageName","isAndroidNative":true}"""
+                """{"versionCode":19,"versionName":"1.3.5","applicationId":"$packageName","isAndroidNative":true}"""
             }
         }
 
@@ -570,10 +571,8 @@ class MainActivity : ComponentActivity() {
                 .putString("active_user_id", userId ?: "")
                 .putString("active_username", username ?: "")
                 .apply()
-            SalimPushStandbyHelper.syncTokenToServerInBackground(
-                applicationContext,
-                prefs.getString("fcm_token", "")
-            )
+            SalimPushStandbyHelper.startBackgroundStandbyIfEligible(applicationContext)
+            SalimPushStandbyHelper.registerStandbyDeviceHeartbeat(applicationContext)
         }
 
         @JavascriptInterface
@@ -583,10 +582,8 @@ class MainActivity : ComponentActivity() {
                 .putString("active_username", username ?: "")
                 .putString("active_auth_token", authToken ?: "")
                 .apply()
-            SalimPushStandbyHelper.syncTokenToServerInBackground(
-                applicationContext,
-                prefs.getString("fcm_token", "")
-            )
+            SalimPushStandbyHelper.startBackgroundStandbyIfEligible(applicationContext)
+            SalimPushStandbyHelper.registerStandbyDeviceHeartbeat(applicationContext)
         }
 
         @JavascriptInterface
@@ -594,6 +591,8 @@ class MainActivity : ComponentActivity() {
             prefs.edit()
                 .putString("active_auth_token", authToken ?: "")
                 .apply()
+            SalimPushStandbyHelper.startBackgroundStandbyIfEligible(applicationContext)
+            SalimPushStandbyHelper.registerStandbyDeviceHeartbeat(applicationContext)
         }
 
         @JavascriptInterface
@@ -602,6 +601,7 @@ class MainActivity : ComponentActivity() {
             val uid = prefs.getString("active_user_id", "")
             val authTok = prefs.getString("active_auth_token", "")
             SalimPushStandbyHelper.unregisterTokenFromServerInBackground(applicationContext, tok, uid, authTok)
+            SalimPushStandbyHelper.stopBackgroundStandby(applicationContext)
             prefs.edit()
                 .remove("active_user_id")
                 .remove("active_username")
@@ -777,48 +777,96 @@ class MainActivity : ComponentActivity() {
             senderId: String?,
             senderName: String?
         ) {
-            try {
-                if (!checkNotificationPermission()) return
-                val activeUid = prefs.getString("active_user_id", "")?.trim() ?: ""
-                if (!senderId.isNullOrBlank() && activeUid.isNotBlank() && senderId.trim() == activeUid) {
-                    return
+            SalimPushStandbyHelper.deliverIncomingNotification(
+                context = this@MainActivity,
+                title = title ?: senderName ?: "Salim",
+                body = body ?: "رسالة جديدة",
+                rawChatType = chatType ?: "channel",
+                channelId = channelId ?: "",
+                partnerId = partnerId ?: "",
+                senderId = senderId ?: "",
+                senderName = senderName ?: "Salim",
+                messageId = messageId ?: "local_${System.currentTimeMillis()}",
+                messageType = if (chatType == "private") "private_message" else "channel_important"
+            )
+        }
+
+        @JavascriptInterface
+        fun isBackgroundStandbyRunning(): Boolean = SalimBackgroundPushService.isRunning
+
+        @JavascriptInterface
+        fun isBackgroundStandbyEnabled(): Boolean =
+            SalimPushStandbyHelper.isBackgroundStandbyEnabled(applicationContext)
+
+        @JavascriptInterface
+        fun setBackgroundStandbyEnabled(enabled: Boolean) {
+            SalimPushStandbyHelper.setBackgroundStandbyEnabled(applicationContext, enabled)
+        }
+
+        @JavascriptInterface
+        fun isIgnoringBatteryOptimizations(): Boolean =
+            SalimPushStandbyHelper.isIgnoringBatteryOptimizations(applicationContext)
+
+        @JavascriptInterface
+        fun requestBatteryOptimizationExemption(): Boolean {
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !SalimPushStandbyHelper.isIgnoringBatteryOptimizations(applicationContext)) {
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:$packageName")
+                    ).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    true
+                } else {
+                    true
                 }
-                if (!messageId.isNullOrBlank() && !SalimPushStandbyHelper.markMessageHandledIfNew(this@MainActivity, messageId)) {
-                    return
+            } catch (_: Throwable) {
+                try {
+                    val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(fallback)
+                    true
+                } catch (_: Throwable) {
+                    false
                 }
-                val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                val resolvedChatType = if (chatType == "private" || (channelId.isNullOrBlank() && (!partnerId.isNullOrBlank() || !senderId.isNullOrBlank()))) "private" else "channel"
-                val intent = Intent(this@MainActivity, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra("chatType", resolvedChatType)
-                    putExtra("channelId", if (resolvedChatType == "channel") (channelId ?: "") else "")
-                    putExtra("partnerId", if (resolvedChatType == "private") (partnerId ?: senderId ?: "") else "")
-                    putExtra("senderId", senderId ?: "")
-                    putExtra("messageId", messageId ?: "")
-                    putExtra("senderName", senderName ?: "")
-                }
-                val pendingIntent = PendingIntent.getActivity(
-                    this@MainActivity,
-                    (messageId ?: System.currentTimeMillis().toString()).hashCode(),
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                val bodyText = body ?: "رسالة جديدة"
-                val notifChannel = SalimPushStandbyHelper.resolveChannelId(resolvedChatType, "")
-                val notif = NotificationCompat.Builder(this@MainActivity, notifChannel)
-                    .setSmallIcon(applicationInfo.icon)
-                    .setContentTitle(title ?: senderName ?: "Salim")
-                    .setContentText(bodyText)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
-                    .setAutoCancel(true)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .setDefaults(NotificationCompat.DEFAULT_ALL)
-                    .setContentIntent(pendingIntent)
-                    .build()
-                manager.notify((messageId ?: System.currentTimeMillis().toString()).hashCode(), notif)
-            } catch (_: Throwable) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun getNotificationDiagnostics(): String {
+            return try {
+                JSONObject().apply {
+                    put("permissionGranted", SalimPushStandbyHelper.hasNotificationPermission(applicationContext))
+                    put("standbyEnabled", SalimPushStandbyHelper.isBackgroundStandbyEnabled(applicationContext))
+                    put("standbyRunning", SalimBackgroundPushService.isRunning)
+                    put("ignoringBatteryOptimizations", SalimPushStandbyHelper.isIgnoringBatteryOptimizations(applicationContext))
+                    put("fcmTokenPresent", (prefs.getString("fcm_token", "") ?: "").isNotBlank())
+                    put("activeUserId", prefs.getString("active_user_id", "") ?: "")
+                    put("deviceId", getOrCreateDeviceId())
+                    put("sdkInt", Build.VERSION.SDK_INT)
+                }.toString()
+            } catch (_: Throwable) {
+                """{"permissionGranted":false,"standbyEnabled":true,"standbyRunning":false}"""
+            }
+        }
+
+        @JavascriptInterface
+        fun triggerLocalTestNotification() {
+            SalimPushStandbyHelper.deliverIncomingNotification(
+                context = this@MainActivity,
+                title = "👑 اختبار إشعارات Salim",
+                body = "الإشعارات الفورية تعمل بنجاح على جهازك سواء كان التطبيق مفتوحاً أو مقفلاً.",
+                rawChatType = "channel",
+                channelId = "general_trading",
+                partnerId = "",
+                senderId = "0",
+                senderName = "Salim",
+                messageId = "local_test_${System.currentTimeMillis()}",
+                messageType = "test"
+            )
         }
 
         @JavascriptInterface
